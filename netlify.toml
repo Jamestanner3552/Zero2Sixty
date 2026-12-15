@@ -1,5 +1,7 @@
 [build]
   publish = "."
+  # Fills in the real site address for link previews (iMessage, WhatsApp, etc.)
+  command = "sed -i \"s|__SITE_URL__|${URL}|g\" index.html services.html fleets.html reviews.html book.html"
 
 [functions]
   directory = "netlify/functions"
