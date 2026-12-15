@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owner login | Zero 2 60 Experience</title>
+<meta name="claude:search" content="Private owner area for a mobile detailing business: password login, then a dashboard with overview, quote requests, schedule, clients and payments, using sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="owner.css">
+</head>
+<body>
+<div id="gate">
+ <div class="l"><div><a class="wm" href="index.html">Zero 2 60 Experience<i></i></a></div>
+  <div class="f"><h1>Owner <b>access.</b></h1><p>Sign in to see your schedule, clients and payments.</p>
+   <form id="lf" autocomplete="off"><label for="pw">Password</label><input id="pw" type="password" inputmode="numeric" autocomplete="off" autofocus aria-describedby="err"><div class="err" id="err" role="alert"></div><button class="btn lav" type="submit" style="width:100%;margin-top:10px;padding:17px">Sign in</button></form></div>
+  <a href="index.html" style="color:var(--mut);font-size:14px">&larr; Back to the website</a></div>
+ <div class="r"><img src="wheel_1200.jpg" alt=""><i></i></div>
+</div>
+<div class="app hid" id="app">
+<aside><div class="acct"><span class="mk">Z2</span><div><b>Zero 2 60</b><small>Owner</small></div></div>
+ <div id="nav"><button class="nv" data-v="ov" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</button><button class="nv" data-v="rq" aria-current="false"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>Requests<span class=ct id=rqc></span></button><button class="nv" data-v="sc" aria-current="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedule</button><button class="nv" data-v="cl" aria-current="false"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Clients</button><button class="nv" data-v="pay" aria-current="false"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</button></div>
+ <div class="nextc" id="nextc"></div>
+ <div class="foot"><button id="out1">Sign out</button><span>Sample data. Nothing here is a real customer.</span></div></aside>
+<div>
+<div class="mtop"><span class="wm">Zero 2 60<i></i></span><button id="out2">Sign out</button></div>
+<main>
+<section class="view on" id="v-ov">
+<div class="ovg"><div class="ovm">
+ <div class="top"><div><h1 class="t" id="gr"></h1><p class="sub" id="dt"></p></div>
+  <div class="hf"><div><small>Booked this week</small><b id="hf1">$0</b></div><div><small>Waiting on payment</small><b id="hf2">$0</b></div></div></div>
+ <div class="tiles" id="tiles" role="tablist" aria-label="Jobs and payments"></div>
+ <div class="two">
+  <div class="card"><div class="chh"><div><h2>Revenue</h2><div class="big"><b id="rv">$0</b><small id="rvs"></small></div></div><div class="seg" id="rng"><button data-r="8" aria-pressed="true">8W</button><button data-r="6" aria-pressed="false">6M</button></div></div><div class="chart" id="ch"></div></div>
+  <div class="card"><div class="chh"><div><h2>Revenue by customer</h2><p class="hint">Hover one for its share</p></div></div><div class="bars" id="bars"></div></div>
+ </div>
+ <div class="card"><div class="chh"><h2 id="lt"></h2><button class="btn lav sm" data-new="1">+ New wash</button></div><div class="tl" id="lbody"></div></div>
+</div>
+<div class="rail">
+ <div class="card gc"><div class="chh"><h2>Weekly goal</h2><span class="pill">7 days</span></div><div id="gauge"></div><div class="lg" id="glg"></div><button class="btn lav wide" id="goalb">Adjust goal</button></div>
+ <div class="card"><div class="chh"><h2>Waiting on payment</h2><span class="pill" id="wn"></span></div><div class="wl" id="wlist"></div></div>
+</div></div>
+</section>
+<section class="view" id="v-rq">
+ <div class="top"><div><h1 class="t">Quote <b>requests.</b></h1><p class="sub">Requests from the website's quote form. Accept to put one on the schedule.</p></div></div>
+ <div class="card" id="rq"></div>
+</section>
+<section class="view" id="v-sc">
+ <div class="top"><div><h1 class="t">Your <b>schedule.</b></h1><p class="sub">Tap a day to see the route.</p></div><button class="btn lav" data-new="1">New wash</button></div>
+ <div class="days" id="days"></div>
+ <div class="card"><h2 id="sd"></h2><div class="tl" id="sl"></div></div>
+</section>
+<section class="view" id="v-cl">
+ <div class="top"><div><h1 class="t">Your <b>clients.</b></h1><p class="sub">Personal cars and fleet accounts in one list.</p></div><button class="btn lav" id="addc">Add client</button></div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center"><input class="search" id="q" placeholder="Search name, car or fleet" aria-label="Search clients"><div class="chips" id="cf"><button class="chip" aria-pressed="true" data-f="All">All</button><button class="chip" aria-pressed="false" data-f="Personal">Personal</button><button class="chip" aria-pressed="false" data-f="Fleet">Fleet</button></div></div>
+ <div class="card"><div class="list" id="ct"></div></div>
+</section>
+<section class="view" id="v-pay">
+ <div class="top"><div><h1 class="t">Get <b>paid.</b></h1><p class="sub">Send a pay link after the wash. Mark cash and Zelle by hand.</p></div></div>
+ <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card kpi"><small>Collected</small><div class="num" id="p1">$0</div></div>
+  <div class="card kpi"><small>Unpaid</small><div class="num w" id="p2">$0</div></div>
+  <div class="card kpi"><small>Invoices</small><div class="num" id="p3">0</div></div>
+ </div>
+ <div class="chips" id="pf" style="margin:18px 0 14px"><button class="chip" aria-pressed="true" data-f="All">All</button><button class="chip" aria-pressed="false" data-f="Unpaid">Unpaid</button><button class="chip" aria-pressed="false" data-f="Paid">Paid</button></div>
+ <div class="card"><div class="list" id="pt"></div></div>
+</section>
+</main></div></div>
+<nav class="mnav hid" id="mnav" aria-label="Dashboard"><button data-v="ov" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</button><button data-v="rq" aria-current="false"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>Requests<span class=ct id=rqc2></span></button><button data-v="sc" aria-current="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedule</button><button data-v="cl" aria-current="false"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Clients</button><button data-v="pay" aria-current="false"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</button></nav>
+<div class="veil" id="veil"></div><div class="drawer" id="dr" role="dialog" aria-modal="true"></div><div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="owner.js"></script>
+</body></html>

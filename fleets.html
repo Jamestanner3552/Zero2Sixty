@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fleets and schools | Zero 2 60 Experience</title>
+<meta name="claude:search" content="Page for a mobile detailing business about who it serves: personal cars, company fleets and schools, with a simple fleet route planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="sub">
+<nav><div class="wrap">
+  <a class="wm" href="index.html" aria-label="Zero 2 60 Experience home">Zero 2 60 Experience<i></i></a>
+  <div class="nl"><a href="services.html">Services</a><a href="fleets.html" class=on>Fleets</a><a href="reviews.html">Reviews</a><a class="btn fill" href="book.html" style="padding:12px 20px;font-size:15px">Request a quote</a></div>
+  <button class="menu" type="button" id="menu" aria-expanded="false" aria-controls="mo">Menu</button>
+</div></nav>
+<div class="mo" id="mo" role="dialog" aria-label="Menu"><div class="mt"><span class="wm">Zero 2 60<i></i></span><button class="menu" type="button" id="mx" style="display:block">Close</button></div>
+<div class="ml"><a href="index.html">Home<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="services.html">Services<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="fleets.html" class=on>Fleets<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="reviews.html">Reviews<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="book.html">Book<span style="font-size:20px;color:var(--mut)">&rarr;</span></a></div>
+<div class="acts"><a class="btn fill" href="book.html">Request a quote</a><a class="btn" href="tel:3233951134">Call 323-395-1134</a></div></div>
+<div class="wrap pg"><h1>Who we <b>serve.</b></h1><p>Exotic, luxury or the one you drive daily. Company vehicles and school vehicles on a repeating schedule.</p></div>
+<section class="who" style="margin-top:50px;padding-top:0">
+<div class="wrap"><div class="cols">
+    <div class="col"><h3>Your car</h3><p>Exotic, luxury or the one you drive daily. At home, at work, wherever it's parked.</p>
+      <ul><li>Exterior wash and detail</li><li>Interior detail</li><li>Wheels, tires and glass</li></ul></div>
+    <div class="col"><h3>Your fleet</h3><p>Company vehicles and school vehicles, cleaned on a repeating schedule at your lot.</p>
+      <ul><li>Vans, trucks and company cars</li><li>School and staff vehicles</li><li>Weekly, every two weeks or monthly</li></ul></div>
+</div></div>
+</section>
+<section id="fleet">
+<div class="wrap fleet">
+  <div>
+    <h2>Plan a <b>fleet route.</b></h2>
+    <p class="note" style="font-size:18px;max-width:380px;margin-top:22px">Tell us how many vehicles and how often. We'll come back with a plan for your lot.</p>
+  </div>
+  <div class="pl">
+    <div class="g"><label>Vehicles</label><div class="step"><button id="m" aria-label="Fewer vehicles">&minus;</button><output id="n">12</output><button id="pl" aria-label="More vehicles">+</button></div></div>
+    <div class="g"><label>How often</label><div class="chips" id="freq"><button aria-pressed="false">Weekly</button><button aria-pressed="true">Every 2 weeks</button><button aria-pressed="false">Monthly</button></div></div>
+    <div class="g"><label>Where</label><div class="chips" id="where"><button aria-pressed="true">Company lot</button><button aria-pressed="false">School lot</button><button aria-pressed="false">Somewhere else</button></div></div>
+    <div class="out"><div class="big"><b id="o1">12 vehicles</b>, <span id="o2">every 2 weeks</span></div><p id="o3"></p><a class="btn red" href="book.html" id="planbtn" data-svc="Fleet or school route">Request this route</a></div>
+  </div>
+</div>
+</section><section class="ctab"><div class="wrap"><div><h2>Get on the <b>schedule.</b></h2><p>Tell us what needs washing and where it's parked. We reply with a price and available times.</p></div><div class="btns"><a class="btn red" href="book.html">Request a quote</a><a class="btn" href="tel:3233951134">Call us</a></div></div></section>
+<footer class="pagefoot"><div class="wrap">
+ <div><span class="wm">Zero 2 60 Experience<i></i></span><p style="margin-top:18px;max-width:320px">Mobile detailing in Ventura County for exotic and everyday cars, company fleets and schools.</p></div>
+ <div><h4>Pages</h4><a href="index.html">Home</a><a href="services.html">Services</a><a href="fleets.html">Fleets</a><a href="reviews.html">Reviews</a><a href="book.html">Book</a></div>
+ <div><h4>Call or text</h4><a href="tel:3233951134">323-395-1134</a><a href="owner.html" class="own">Owner login</a></div>
+</div></footer>
+<div class="callbar"><a href="tel:3233951134">Call</a><a class="q" href="book.html">Request a quote</a></div>
+<script src="site.js"></script>
+<script>let n=12;
+const fr=[...document.querySelectorAll('#freq button')],wh=[...document.querySelectorAll('#where button')];
+const pick=(l,b)=>l.forEach(x=>x.setAttribute('aria-pressed',x===b));
+fr.forEach(b=>b.onclick=()=>{pick(fr,b);plan()});wh.forEach(b=>b.onclick=()=>{pick(wh,b);plan()});
+$('#m').onclick=()=>{n=Math.max(1,n-1);plan()};$('#pl').onclick=()=>{n=Math.min(200,n+1);plan()};
+function plan(){
+ const f=fr.find(x=>x.getAttribute('aria-pressed')==='true').textContent.toLowerCase();
+ const w=wh.find(x=>x.getAttribute('aria-pressed')==='true').textContent;
+ $('#n').textContent=n;$('#o1').textContent=n+(n===1?' vehicle':' vehicles');
+ $('#o2').textContent=f.startsWith('every')?f:(f==='weekly'?'every week':'every month');
+ $('#o3').textContent=(w==='Somewhere else'?'At the location you choose.':'At your '+w.toLowerCase()+'.')+" We'll size the time and price once we see the vehicles.";
+ $('#planbtn').dataset.note='Fleet route: '+n+' vehicles, '+f+', '+w.toLowerCase()}
+plan();</script>
+</body></html>

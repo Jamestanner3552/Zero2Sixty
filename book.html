@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Request a quote | Zero 2 60 Experience</title>
+<meta name="claude:search" content="Quote request page for a mobile detailing business with a short form for vehicle, service and location that prepares a message to send.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="sub book">
+<nav><div class="wrap">
+  <a class="wm" href="index.html" aria-label="Zero 2 60 Experience home">Zero 2 60 Experience<i></i></a>
+  <div class="nl"><a href="services.html">Services</a><a href="fleets.html">Fleets</a><a href="reviews.html">Reviews</a><a class="btn fill" href="book.html" style="padding:12px 20px;font-size:15px">Request a quote</a></div>
+  <button class="menu" type="button" id="menu" aria-expanded="false" aria-controls="mo">Menu</button>
+</div></nav>
+<div class="mo" id="mo" role="dialog" aria-label="Menu"><div class="mt"><span class="wm">Zero 2 60<i></i></span><button class="menu" type="button" id="mx" style="display:block">Close</button></div>
+<div class="ml"><a href="index.html">Home<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="services.html">Services<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="fleets.html">Fleets<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="reviews.html">Reviews<span style="font-size:20px;color:var(--mut)">&rarr;</span></a><a href="book.html" class=on>Book<span style="font-size:20px;color:var(--mut)">&rarr;</span></a></div>
+<div class="acts"><a class="btn fill" href="book.html">Request a quote</a><a class="btn" href="tel:3233951134">Call 323-395-1134</a></div></div>
+<div class="wrap pg"><h1>Get on the <b>schedule.</b></h1><p>Build a request, then send it to get your personal quote. Nothing is reserved until we confirm.</p></div>
+<section style="padding-top:40px">
+<div class="wrap contact">
+  <div><p class="note" style="font-size:18px;max-width:380px;margin-top:0">Prefer to talk? Call or text anytime.</p><a class="phone" href="tel:3233951134">323-395-1134</a>
+   <p class="note" style="max-width:360px">Your request is prepared on this device. No appointment is reserved until we confirm it.</p></div>
+  <form id="form" name="quote" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="quote"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+    <div class="f w fh"><b>Start with your ride.</b><span>No commitment</span></div>
+    <div class="f"><label for="fn">Your name</label><input id="fn" name="name" required autocomplete="name" placeholder="First &amp; last name"></div>
+    <div class="f"><label for="fp">Phone or email</label><input id="fp" name="contact" required autocomplete="tel" placeholder="Where to reach you"></div>
+    <div class="f"><label for="fv">Your vehicle</label><input id="fv" name="vehicle" placeholder="e.g. 2022 Toyota Camry"></div>
+    <div class="f"><label for="fz">Vehicle size</label><select id="fz" name="size"><option>Car</option><option>SUV or truck</option><option>Large or 3-row</option></select></div>
+    <div class="f"><label for="fw">Service</label><select id="fw" name="service"><option>Exterior Reset</option><option>Interior Reset</option><option selected>Full Detail</option><option>Fleet or school route</option></select></div>
+    <div class="f"><label for="fl">City / neighborhood</label><input id="fl" name="location" placeholder="Where we'd come to you"></div>
+    <div class="f w"><label for="fm">A little more about your car <span style="color:var(--mut)">(optional)</span></label><textarea id="fm" name="notes" rows="3" placeholder="Pet hair, spills, a special occasion, preferred dates..."></textarea></div>
+    <div class="f w pl"><span>Starting price</span><b id="fpr">From $325</b></div>
+    <div class="f w"><button class="btn fill" type="submit" style="cursor:pointer;width:100%;justify-content:center;font-family:Inter">Prepare my quote request</button></div>
+    <div class="next">This prepares a message for you to send. No payment or booking is made.</div>
+    <div class="res" id="res" tabindex="-1"><h3>Your request is ready.</h3><p>Copy it, then text it to 323-395-1134. We reply with a price and available times.</p><textarea id="msg" readonly></textarea>
+     <div class="btns"><button class="btn red" type="button" id="cp">Copy message</button><a class="btn" href="tel:3233951134">Call 323-395-1134</a></div><p id="cpd" style="margin:12px 0 0;font-size:14px"></p></div>
+  </form>
+</div>
+</section>
+<footer class="pagefoot"><div class="wrap">
+ <div><span class="wm">Zero 2 60 Experience<i></i></span><p style="margin-top:18px;max-width:320px">Mobile detailing in Ventura County for exotic and everyday cars, company fleets and schools.</p></div>
+ <div><h4>Pages</h4><a href="index.html">Home</a><a href="services.html">Services</a><a href="fleets.html">Fleets</a><a href="reviews.html">Reviews</a><a href="book.html">Book</a></div>
+ <div><h4>Call or text</h4><a href="tel:3233951134">323-395-1134</a><a href="owner.html" class="own">Owner login</a></div>
+</div></footer>
+<div class="callbar"><a href="tel:3233951134">Call</a><a class="q" href="book.html">Request a quote</a></div>
+<script src="site.js"></script>
+<script>const P={'Exterior Reset':60,'Interior Reset':60,'Full Detail':325};
+function price(){const w=$('#fw').value,z=$('#fz').value;$('#fpr').textContent=(w==='Fleet or school route'||z!=='Car')?'Quoted after review':'From $'+P[w]}
+try{const z=sessionStorage.getItem('z60size'),s=sessionStorage.getItem('z60svc'),nt=sessionStorage.getItem('z60note');
+ if(z)$('#fz').value=z;if(s)$('#fw').value=s;if(nt)$('#fm').value=nt;
+ ['z60size','z60svc','z60note'].forEach(k=>sessionStorage.removeItem(k))}catch(_){}
+$('#fw').onchange=price;$('#fz').onchange=price;price();
+$('#form').onsubmit=e=>{e.preventDefault();
+ const g=id=>$('#'+id).value.trim();
+ const m=`Hi Herman, I'd like a quote from Zero 2 60 Experience.\nName: ${g('fn')}\nContact: ${g('fp')}\nVehicle: ${g('fv')||'-'} (${g('fz')})\nService: ${g('fw')}\nWhere: ${g('fl')||'-'}\nNotes: ${g('fm')||'-'}`;
+ $('#msg').value=m;
+ try{const body=new URLSearchParams(new FormData($('#form')));fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body}).then(x=>{if(x.ok&&location.protocol.startsWith('http')&&!/claude/.test(location.hostname)){$('#cpd').textContent='Sent to Herman. You can also copy it below.'}}).catch(()=>{})}catch(_){}
+ const r=$('#res');r.classList.add('on');r.scrollIntoView({behavior:'smooth',block:'center'})};
+$('#cp').onclick=async()=>{const t=$('#msg');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(_){try{ok=document.execCommand('copy')}catch(__){}}
+ $('#cpd').textContent=ok?'Copied. Paste it into a text message.':'Select the message above and copy it.'};</script>
+</body></html>
