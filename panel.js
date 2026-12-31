@@ -75,5 +75,5 @@ document.addEventListener('click',function(e){
   var m=document.getElementById('mo');if(m&&m.classList.contains('open')){m.classList.remove('open');var bb=document.getElementById('burger');if(bb)bb.setAttribute('aria-expanded',false)}
   open(o)}
 },true);
-if(/book\.html$/.test(location.pathname)){setTimeout(open,500)}
+if(/\/book(\.html)?\/?$/.test(location.pathname)){var _r=new URLSearchParams(location.search).get('route');setTimeout(function(){open(_r?{srv:'Fleet or school route',note:_r}:{})},400)}
 })();

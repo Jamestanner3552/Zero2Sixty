@@ -37,23 +37,10 @@
 </div>
 <section class="ph0"><h1>Get on the schedule.</h1><p>Build a request, then send it to get your personal quote. Nothing is reserved until we confirm.</p></section><section class="bsec">
   <div class="bl">
-    <h2>Get on the <span class="accent">schedule.</span></h2>
     <p class="lead">Tell us what needs washing and where it is parked. We reply with a price and available times.</p>
     <p class="fine">Prefer to talk? Call or text anytime.<br><a class="tel" href="tel:3233951134">323-395-1134</a></p>
   </div>
-  <form class="bf" id="qf" onsubmit="return false">
-    <label>Your name<input id="f1" autocomplete="name"></label>
-    <label>Phone or email<input id="f2" autocomplete="tel"></label>
-    <label>Your vehicle<input id="f3" placeholder="Year, make, model"></label>
-    <div class="sp">
-      <label>Vehicle size<select id="f4"><option>Car</option><option>SUV or truck</option><option>Large or 3-row</option></select></label>
-      <label>Service<select id="f5"><option>Exterior Reset</option><option>Interior Reset</option><option selected>Full Detail</option><option>Fleet or school route</option></select></label>
-    </div>
-    <label>City or neighborhood<input id="f6"></label>
-    <button class="bk" id="go" type="button">Prepare my quote request</button>
-    <p class="fine">This prepares a message for you to send. No payment or booking is made.</p>
-    <div class="out" id="out" hidden><p>Your request is ready. Copy it, then text it to 323-395-1134.</p><textarea id="msg" readonly rows="5"></textarea><button class="bk ghost" id="cp" type="button">Copy message</button></div>
-  </form>
+  <div class="bf"><button class="bk" type="button" onclick="z60Open()">Start my request</button><p class="fine">Pick your vehicle, service and time. This prepares a message for you to send. No payment or booking is made.</p></div>
 </section>
 
 
@@ -66,6 +53,5 @@
 
 <script src="nav.js"></script>
 <script src="panel.js"></script>
-<script src="form.js"></script>
-<script>(function(){var q=new URLSearchParams(location.search).get("route");if(q){document.getElementById("f5").value="Fleet or school route";document.getElementById("f3").value=q}})();</script>
+
 </body></html>
