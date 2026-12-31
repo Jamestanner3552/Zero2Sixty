@@ -3,7 +3,7 @@
   var pin=document.getElementById('pin'), dirty=document.getElementById('dirty'), clean=document.getElementById('clean'), cwrap=document.getElementById('cwrap'),
       edge=document.getElementById('edge'), macro=document.getElementById('macro'), vid=document.getElementById('vid'),
       bar=document.getElementById('bar'), hint=document.getElementById('hint'),
-      shd=document.querySelector('.shade'),
+      shd=document.querySelector('.shade'),fin=document.getElementById('fin'),
       L=[1,2,3,4].map(function(n){return document.getElementById('l'+n)});
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var clamp=function(x,a,b){return Math.min(b,Math.max(a,x))};
@@ -56,6 +56,7 @@
     show(L[2],p,.6,.65,.72,.77);
     L[3].style.opacity=seg(p,.9,.97);
     shd.style.opacity=1-seg(p,.84,.95);
+    fin.style.opacity=seg(p,.93,.975);
     L[3].style.transform='translateY('+((1-seg(p,.9,.97))*18)+'px)';
     L[3].style.pointerEvents=p>.93?'auto':'none';
 
