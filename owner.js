@@ -1,217 +1,178 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const money=n=>'$'+Math.round(n).toLocaleString();
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const today=new Date();today.setHours(12,0,0,0);
-const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const addd=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return iso(d)};
-const T=t=>{const[h,m]=t.split(':');const hh=+h;return((hh+11)%12+1)+':'+m+(hh<12?' am':' pm')};
-const fd=(s,o)=>new Date(s+'T12:00').toLocaleDateString('en-US',o||{month:'short',day:'numeric'});
-const ini=n=>n.replace(/Sample /,'').split(' ').map(w=>w[0]).slice(0,2).join('');
-let clients=[
- {id:1,g:'Personal',n:'Sample Client A',t:'Personal',v:'Exotic coupe',last:'Dec 9',note:'Garage access code on file. Prefers mornings.'},
- {id:2,g:'Personal',n:'Sample Client B',t:'Personal',v:'SUV',last:'Dec 4',note:'Pet hair in the back seat.'},
- {id:3,g:'Company fleet',n:'Sample Logistics Co.',t:'Fleet',v:'14 vans',last:'Dec 11',note:'Every 2 weeks at the lot. Gate opens at 7.'},
- {id:4,g:'School',n:'Sample School District',t:'Fleet',v:'9 buses',last:'Dec 2',note:'Monthly. Buses are free after 3:30 pm.'},
- {id:5,g:'Personal',n:'Sample Client C',t:'Personal',v:'Sedan',last:'Nov 28',note:''},
- {id:6,g:'Property',n:'Sample Property Group',t:'Fleet',v:'6 company cars',last:'Dec 12',note:'Weekly, Fridays.'}];
-let jobs=[
- {id:1,c:1,s:'Full Detail',d:addd(0),t:'09:00',p:325,st:'In progress'},
- {id:2,c:2,s:'Interior Reset',d:addd(0),t:'11:30',p:60,st:'Booked'},
- {id:3,c:3,s:'Exterior Reset',d:addd(0),t:'13:30',p:840,st:'Booked'},
- {id:4,c:5,s:'Exterior Reset',d:addd(0),t:'16:00',p:60,st:'Booked'},
- {id:5,c:6,s:'Exterior Reset',d:addd(1),t:'08:00',p:360,st:'Booked'},
- {id:6,c:4,s:'Exterior Reset',d:addd(3),t:'15:30',p:540,st:'Booked'},
- {id:7,c:1,s:'Exterior Reset',d:addd(4),t:'10:00',p:60,st:'Booked'}];
-let inv=[
- {id:'1042',c:3,a:840,s:'Unpaid',date:'Dec 11'},{id:'1041',c:1,a:325,s:'Paid',date:'Dec 9'},
- {id:'1040',c:6,a:360,s:'Paid',date:'Dec 5'},{id:'1039',c:4,a:540,s:'Unpaid',date:'Dec 2'},
- {id:'1038',c:2,a:60,s:'Paid',date:'Dec 4'},{id:'1037',c:5,a:60,s:'Paid',date:'Nov 28'}];
-let reqs=[
- {id:1,n:'Sample Request One',v:'2021 Porsche 911',z:'Car',s:'Full Detail',w:'Oxnard',note:'Wants it before a weekend event.',p:325},
- {id:2,n:'Sample Request Two',v:'Ford F-250',z:'SUV or truck',s:'Exterior Reset',w:'Camarillo',note:'',p:0},
- {id:3,n:'Sample Request Three',v:'12 delivery vans',z:'Large or 3-row',s:'Fleet or school route',w:'Port Hueneme',note:'Fleet route: 12 vehicles, every 2 weeks, company lot.',p:0}];
-const weekly=[620,840,710,1180,960,1320,1090,1475],monthly=[3900,4500,4200,5600,6100,6800];
-const GR=['Personal','Company fleet','School','Property'],GC={'Personal':'#b9a3f0','Company fleet':'#7ea6f0','School':'#6cc4b4','Property':'#e2b877'};
-let goal=2500,rng=8,tile='today';
-const grp=id=>(clients.find(c=>c.id==id)||{g:'Personal'}).g||'Personal';
-const ICO={req:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',up:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',un:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'};
-const ago=d=>d==='Today'?0:Math.max(0,Math.round((today-new Date(d+' '+today.getFullYear()+' 12:00'))/864e5));
-const cn=id=>(clients.find(c=>c.id==id)||{n:'Client'}).n;
-let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
-let selDay=addd(0),cf='All',pf='All';
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var ST=['New','Quoted','Booked','Done'];
+var L=[
+{id:1,mins:12,n:'Marcus Bell',c:'805-555-0142',v:'Truck',s:'Full Detail',cd:'Daily grime',img:'suv.jpg',d:'Fri, Jan 1',w:'Morning',city:'Camarillo',nt:'Gate code at the front. Dog in the yard.',val:325,st:0,age:'12 min ago',src:'Website'},
+{id:2,mins:48,n:'Dana Ortiz',c:'dana.o@example.com',v:'SUV',s:'Interior Reset',cd:'Heavy mess',img:'dirty.jpg',d:'Sat, Jan 2',w:'Midday',city:'Oxnard',nt:'Two car seats, spilled milk.',val:60,st:0,age:'48 min ago',src:'Website'},
+{id:3,mins:120,n:'Evergreen Landscaping',c:'805-555-0188',v:'Fleet',s:'Fleet or school route',cd:'Daily grime',img:'wheel.jpg',d:'Mon, Jan 4',w:'Morning',city:'Ventura',nt:'6 trucks, every two weeks, at our yard.',val:900,st:0,age:'2 hr ago',src:'Fleet planner'},
+{id:4,mins:1440,n:'Priya Shah',c:'805-555-0119',v:'Car',s:'Exterior Reset',cd:'Light dust',img:'clean.jpg',d:'Tue, Jan 5',w:'Afternoon',city:'Thousand Oaks',nt:'',val:60,st:1,age:'Yesterday',src:'Website'},
+{id:5,mins:1440,n:'Tom Whitaker',c:'tom.w@example.com',v:'SUV',s:'Full Detail',cd:'Heavy mess',img:'dirty.jpg',d:'Wed, Jan 6',w:'Morning',city:'Camarillo',nt:'Pet hair everywhere.',val:375,st:1,age:'Yesterday',src:'Website'},
+{id:6,mins:2880,n:'Lena Park',c:'805-555-0166',v:'Car',s:'Full Detail',cd:'Daily grime',img:'suv.jpg',d:'Wed, Dec 30',w:'Morning',city:'Oxnard',nt:'Black paint, wants sealant.',val:325,st:2,age:'2 days ago',src:'Website'},
+{id:7,mins:4320,n:'Carlos Mendez',c:'805-555-0173',v:'Truck',s:'Exterior Reset',cd:'Daily grime',img:'wheel.jpg',d:'Wed, Dec 30',w:'Afternoon',city:'Port Hueneme',nt:'',val:60,st:2,age:'3 days ago',src:'Website'},
+{id:8,mins:9999,n:'Ventura Paint & Body',c:'805-555-0150',v:'Fleet',s:'Fleet or school route',cd:'Daily grime',img:'clean.jpg',d:'Dec 28',w:'Morning',city:'Ventura',nt:'4 vans monthly.',val:640,st:3,age:'Last week',src:'Fleet planner'}];
+var CUST=[['Lena Park','Sedan',3,975,'Dec 22',2,'8055550166'],['Ventura Paint & Body','4 vans',6,3840,'Dec 28',1,'8055550150'],['Marcus Bell','Pickup',2,385,'Dec 14',4,'8055550142'],['Priya Shah','Sedan',1,60,'Dec 10',5,'8055550119'],['Carlos Mendez','Pickup',4,420,'Dec 3',6,'8055550173'],['Tom Whitaker','SUV',2,500,'Nov 29',7,'8055550130']];
+var WK=[4,5,3,6,7,5,8,9].map(function(x,i){return Math.round([880,640,1010,720,1240,980,1360,1580][i])});
+var cur=null;
+var GOAL={w:1500,m:6000},gper='w',MBASE=3800;
+try{var _g=JSON.parse(localStorage.getItem('z260goal')||'null');if(_g&&_g.w&&_g.m)GOAL=_g}catch(e){}
+function saveGoal(){try{localStorage.setItem('z260goal',JSON.stringify(GOAL))}catch(e){}}
+function goalCard(edit){var wt=weekTotals(),booked=gper==='w'?wt.v:MBASE+wt.v,g=GOAL[gper],pct=Math.min(100,Math.round(booked/g*100)),left=Math.max(0,g-booked),avg=wt.n?Math.round(wt.v/wt.n):250,jobs=Math.ceil(left/avg),nm=gper==='w'?'weekly':'monthly';
+ var el=$('#goal');if(!el)return;
+ el.innerHTML='<div class="gtop"><div class="seg" id="gseg"><button data-p="w" class="'+(gper==='w'?'on':'')+'">This week</button><button data-p="m" class="'+(gper==='m'?'on':'')+'">This month</button></div><button class="b2 sm" id="gedit">'+(edit?'Cancel':'Change goal')+'</button></div>'+
+ (edit?'<div class="gedit"><label for="gin">Your '+nm+' goal</label><div class="gcol"><span class="gd">$</span><input id="gin" type="number" inputmode="numeric" min="100" step="50" value="'+g+'"></div><div class="chips"><button data-d="-250">-$250</button><button data-d="250">+$250</button><button data-d="1000">+$1,000</button></div><button class="b1" id="gsave">Save goal</button></div>':
+ '<div class="gmain"><div><b class="num">'+money(booked)+'</b><span> of '+money(g)+' '+nm+' goal</span></div><strong class="num">'+pct+'%</strong></div><div class="gbar"><u style="width:'+pct+'%"></u></div><p class="gtxt">'+(left?'<b>'+money(left)+'</b> to go. About <b>'+jobs+' more job'+(jobs>1?'s':'')+'</b> at your average of '+money(avg)+'.':'<b>Goal reached.</b> Nice work. Raise it if you want a bigger target.')+(gper==='m'?' <em>Month total includes sample earlier weeks.</em>':'')+'</p>');
+ $$('#gseg button').forEach(function(b){b.onclick=function(){gper=b.dataset.p;goalCard()}});
+ $('#gedit').onclick=function(){goalCard(!edit)};
+ if(edit){var gi=$('#gin');$$('.gedit .chips button').forEach(function(b){b.onclick=function(){gi.value=Math.max(100,(+gi.value||0)+ +b.dataset.d)}});$('#gsave').onclick=function(){var v=Math.round(+gi.value);if(!(v>=100)){toast('Enter a goal of at least $100');return}GOAL[gper]=v;saveGoal();toast(nm.charAt(0).toUpperCase()+nm.slice(1)+' goal set to '+money(v));goalCard();chart()}}}
+function money(n){return '$'+n.toLocaleString()}
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2200)}
+function initials(n){return n.split(' ').map(function(x){return x[0]}).slice(0,2).join('')}
+function cnt(el,to,pre){var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=(pre||'')+Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(f)})(t0)}
+/* gate */
 
-/* ---- login ---- */
-const PW='60';
-function enter(){$('#gate').classList.add('hid');$('#app').classList.remove('hid');$('#mnav').classList.remove('hid');scrollTo(0,0);render();go('ov')}
-function leave(){try{sessionStorage.removeItem('z60own')}catch(_){}$('#app').classList.add('hid');$('#mnav').classList.add('hid');$('#gate').classList.remove('hid');$('#pw').value='';$('#pw').focus()}
-$('#lf').onsubmit=e=>{e.preventDefault();
- if($('#pw').value.trim()===PW){try{sessionStorage.setItem('z60own','1')}catch(_){}$('#err').textContent='';enter()}
- else{$('#err').textContent="That password isn't right. Try again.";const i=$('#pw');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');i.select()}};
-$('#out1').onclick=leave;$('#out2').onclick=leave;
+var imgFor={Truck:'wheel.jpg',SUV:'suv.jpg',Car:'clean.jpg',Fleet:'wheel.jpg'};
+function ago(m){return m<1?'Just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':'Yesterday'}
+function pull(quiet){var ib;try{ib=JSON.parse(localStorage.getItem('z260inbox')||'[]')}catch(e){return}
+ var fresh=0,last='';ib.forEach(function(r){if(L.some(function(l){return l.id===r.id}))return;var m=Math.max(0,Math.round((Date.now()-r.ts)/60000));
+  L.push({id:r.id,mins:m,n:r.n,c:r.c,v:r.v,s:r.s,cd:r.cd,img:imgFor[r.v]||'clean.jpg',d:r.d,w:r.w,city:r.city,nt:r.nt,val:r.val,st:0,age:ago(m),src:r.src});fresh++;last=r.n});
+ L.forEach(function(l){if(typeof l.id==='number'&&l.id>1e12){l.mins=Math.max(0,Math.round((Date.now()-l.id)/60000));l.age=ago(l.mins)}});
+ if(fresh){render();if(!quiet)toast((fresh>1?fresh+' new requests':'New request from '+last.split(' ')[0])+' from your website')}}
+window.addEventListener('storage',function(e){if(e.key==='z260inbox')pull()});
+setInterval(function(){if(!$('#app').classList.contains('hid'))pull()},4000);
 
-/* ---- helpers ---- */
-function countUp(el,to,fmt){if(RM){el.textContent=fmt(to);return}const t0=performance.now(),D=800;
- (function f(n){const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
-function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));scrollTo(0,0);if(v==='ov')kpiAnim()}
-let lastK=null;
-function kpiAnim(){const k=lastK;if(!k)return;countUp($('#hf1'),k.wk,money);countUp($('#hf2'),k.un,money);if($('#gnum'))countUp($('#gnum'),k.wk,money)}
-/* ---- chart: single series area, hover crosshair ---- */
-function chart(){
- const data=rng===8?weekly:monthly,n=data.length,W=640,H=290,L=48,R=16,Tp=26,B=30;
- const rawMax=Math.max(...data),step=rawMax>3000?2000:500,max=Math.ceil(rawMax/step)*step;
- const x=i=>L+i*(W-L-R)/(n-1),y=v=>Tp+(H-Tp-B)*(1-v/max);
- const lab=data.map((_,i)=>{const d=new Date(today);if(rng===8){d.setDate(d.getDate()-7*(n-1-i));return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}d.setDate(1);d.setMonth(d.getMonth()-(n-1-i));return d.toLocaleDateString('en-US',{month:'short'})});
- const pk=data.indexOf(rawMax),total=data.reduce((a,b)=>a+b,0);
- $('#rv').textContent=money(total);$('#rvs').textContent=rng===8?'in the last 8 weeks':'in the last 6 months';
- const pts=data.map((v,i)=>x(i)+','+y(v));
- let g='';for(let v=0;v<=max;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.07)" stroke-width="1"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" fill="#9a928a" font-size="16">${v?'$'+(v>=1000?(v/1000)+'K':v):'0'}</text>`}
- const xl=data.map((_,i)=>(rng===6||i%2===(n-1)%2)?`<text x="${x(i)}" y="${H-8}" text-anchor="middle" fill="#9a928a" font-size="16">${lab[i]}</text>`:'').join('');
- const pa=pk===n-1?'end':'middle',px=pk===n-1?x(pk)+4:x(pk);
- $('#ch').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue, sample data, ${rng===8?'last 8 weeks':'last 6 months'}, from ${money(data[0])} to ${money(data[n-1])}">
- <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a3f0" stop-opacity=".34"/><stop offset="1" stop-color="#b9a3f0" stop-opacity="0"/></linearGradient></defs>
- ${g}${xl}<path d="M${x(0)},${y(0)} L${pts.join(' L')} L${x(n-1)},${y(0)}Z" fill="url(#ag)"/>
- <polyline points="${pts.join(' ')}" fill="none" stroke="#b9a3f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
- <line id="cx" y1="${Tp}" y2="${H-B}" stroke="#9a928a" stroke-width="1" stroke-dasharray="3 3" opacity="0"/><circle id="cd" r="5" fill="#b9a3f0" stroke="#1a1411" stroke-width="2" opacity="0"/>
- <circle cx="${x(pk)}" cy="${y(rawMax)}" r="4.5" fill="#b9a3f0" stroke="#1a1411" stroke-width="2"/>
- <text x="${px}" y="${y(rawMax)-12}" text-anchor="${pa}" fill="#f1eee8" font-size="17" font-weight="500">${money(rawMax)}</text>
- <rect id="hit" x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/></svg><div class="tip" id="tp"></div>
- <table class="sr"><caption>Revenue, sample data</caption>${data.map((v,i)=>`<tr><th>${lab[i]}</th><td>${money(v)}</td></tr>`).join('')}</table>`;
- const svg=$('#ch svg'),tp=$('#tp');
- const mv=e=>{const r=svg.getBoundingClientRect(),pxx=(e.clientX-r.left)/r.width*W;let i=Math.round((pxx-L)/((W-L-R)/(n-1)));i=Math.max(0,Math.min(n-1,i));
-  $('#cx').setAttribute('x1',x(i));$('#cx').setAttribute('x2',x(i));$('#cx').setAttribute('opacity',1);$('#cd').setAttribute('cx',x(i));$('#cd').setAttribute('cy',y(data[i]));$('#cd').setAttribute('opacity',1);
-  tp.innerHTML=`<b>${money(data[i])}</b><span>${rng===8?'Week of ':''}${lab[i]}</span>`;tp.style.left=(x(i)/W*r.width)+'px';tp.style.top=(y(data[i])/H*r.height)+'px';tp.style.opacity=1};
- const lv=()=>{tp.style.opacity=0;$('#cx').setAttribute('opacity',0);$('#cd').setAttribute('opacity',0)};
- const h=$('#hit');h.addEventListener('pointermove',mv);h.addEventListener('pointerdown',mv);h.addEventListener('pointerleave',lv);
-}
-/* ---- gauge: this week's bookings by customer type ---- */
-function gauge(wk,by){
- const R=92,cx=120,cy=116,len=Math.PI*R,arc=`M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R},${cy}`;
- let off=0,seg='';const gap=3;
- GR.forEach(k=>{const v=by[k]||0;if(!v)return;const l=Math.min(v/goal,1)*len;seg+=`<path d="${arc}" fill="none" stroke="${GC[k]}" stroke-width="14" stroke-dasharray="${Math.max(0,l-gap)} ${len*2}" stroke-dashoffset="${-off}"/>`;off+=l});
- const pct=Math.min(100,Math.round(wk/goal*100)),left=Math.max(0,goal-wk);
- $('#gauge').innerHTML=`<div class="gw"><svg viewBox="0 0 240 130" role="img" aria-label="This week's bookings, ${money(wk)} of a ${money(goal)} goal"><path d="${arc}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>${seg}</svg><div class="gt"><b id="gnum">${money(wk)}</b><span>from ${money(goal)}</span></div></div><p class="gs">${pct}% there${left?` · ${money(left)} to go`:' · goal reached'}</p>`;
- $('#glg').innerHTML=GR.map(k=>`<div><i style="background:${GC[k]}"></i><span>${k}</span><b>${money(by[k]||0)}</b></div>`).join('');
-}
-function bars(){
- const by={};GR.forEach(k=>by[k]=0);
- inv.forEach(i=>by[grp(i.c)]+=i.a);jobs.forEach(j=>by[grp(j.c)]+=j.p);
- const tot=Object.values(by).reduce((a,b)=>a+b,0)||1,mx=Math.max(...Object.values(by))||1;
- $('#bars').innerHTML=GR.map(k=>`<div class="br" tabindex="0" data-share="${Math.round(by[k]/tot*100)}% of revenue"><span>${k}</span><div class="bt"><i style="width:${Math.max(3,by[k]/mx*100)}%;background:${GC[k]}"></i></div><b>${money(by[k])}</b><em>${Math.round(by[k]/tot*100)}%</em></div>`).join('');
-}
-
-/* ---- render ---- */
-function jobRow(j,showDate){const now=j.st==='In progress';return`<div class="job ${now?'now':''}"><div class="t">${showDate?(j.d===addd(0)?'Today':fd(j.d))+'<br>':''}${T(j.t)}</div><div><b>${cn(j.c)}</b><p>${j.s}, ${money(j.p)}${j.r&&j.r!=='One time'?', '+j.r.toLowerCase():''}</p></div>${now?'<span class="st l">In progress</span>':`<button class="btn ghost sm" data-done="${j.id}">Mark done</button>`}</div>`}
-function invRow(i,btn){const a=ago(i.date),late=i.s!=='Paid'&&a>=7;return`<div class="li"><div class="av">${ini(cn(i.c))}</div><div class="m"><b>${cn(i.c)}</b><p>Invoice ${i.id}, ${a?a+(a===1?' day ago':' days ago'):'today'}</p></div><div class="am">${money(i.a)}</div>${i.s==='Paid'?'<span class="st ok">Paid</span>':btn}</div>`}
+function enter(){pull(true);$('#gate').classList.add('hid');$('#app').classList.remove('hid');scrollTo(0,0);render();view('ov')}
+$('#lf').addEventListener('submit',function(e){e.preventDefault();enter()});
+$('#demo').addEventListener('click',enter);
+$('#so2').addEventListener('click',function(){$('#app').classList.add('hid');$('#gate').classList.remove('hid')});$('#so').addEventListener('click',function(){$('#app').classList.add('hid');$('#gate').classList.remove('hid')});
+/* nav */
+function view(v){$$('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});$$('.nv').forEach(function(b){b.setAttribute('aria-current',b.dataset.v===v)});scrollTo(0,0);if(v==='ov')animate()}
+$$('.nv').forEach(function(b){b.addEventListener('click',function(){view(b.dataset.v)})});
+document.addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g)view(g.dataset.go)});
+/* render */
+function spark(pts,color){var w=160,h=46,mx=Math.max.apply(0,pts),mn=Math.min.apply(0,pts),p=pts.map(function(y,i){return (i/(pts.length-1)*w).toFixed(1)+','+(h-4-(y-mn)/(mx-mn||1)*(h-14)).toFixed(1)});
+ return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><defs><linearGradient id="sg'+pts[0]+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a4f5" stop-opacity=".35"/><stop offset="1" stop-color="#b9a4f5" stop-opacity="0"/></linearGradient></defs><polyline points="'+p.join(' ')+'" fill="none" stroke="#b9a4f5" stroke-width="2" stroke-linejoin="round"/><polygon points="0,'+h+' '+p.join(' ')+' '+w+','+h+'" fill="url(#sg'+pts[0]+')"/></svg>'}
 function render(){
- const h=new Date().getHours();
- $('#gr').innerHTML=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', <b>Herman.</b>';
- $('#dt').textContent=today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'. Sample data.';
- const srt=(a,b)=>(a.d+a.t).localeCompare(b.d+b.t);
- const tj=jobs.filter(j=>j.d===addd(0)).sort(srt),upj=jobs.filter(j=>j.d>addd(0)).sort(srt);
- const wkJ=jobs.filter(j=>j.d<=addd(6));
- const wk=wkJ.reduce((s,j)=>s+j.p,0);
- const paidI=inv.filter(i=>i.s==='Paid'),unI=inv.filter(i=>i.s!=='Paid');
- const paid=paidI.reduce((s,i)=>s+i.a,0),un=unI.reduce((s,i)=>s+i.a,0);
- const first=!lastK;lastK={n:tj.length,wk,paid,un};
- const sum=a=>a.reduce((s,x)=>s+(x.p!==undefined?x.p:x.a),0);
- const T5=[['req','New requests',reqs.length,'Reply today'],['today','Today',tj.length,money(sum(tj))],['up','Upcoming',upj.length,money(sum(upj))],['un','Unpaid',unI.length,money(un)],['ok','Paid',paidI.length,money(paid)]];
- $('#tiles').innerHTML=T5.map(([k,n,c,sub])=>`<button class="tile ${k}" role="tab" data-tile="${k}" aria-selected="${tile===k}"><span class="sq"><svg viewBox="0 0 24 24">${ICO[k]}</svg><em>${c}</em></span><b>${n}</b><small>${sub}</small></button>`).join('');
- const by={};GR.forEach(k=>by[k]=0);wkJ.forEach(j=>by[grp(j.c)]+=j.p);
- gauge(wk,by);
- if(first){kpiAnim()}else{$('#hf1').textContent=money(wk);$('#hf2').textContent=money(un)}
- chart();bars();
- // lower card follows the selected tile
- const titles={req:'New requests',today:"Today's route",up:'Upcoming washes',un:'Waiting on payment',ok:'Paid invoices'};
- $('#lt').innerHTML=titles[tile]+`<span class="cn">${{req:reqs.length,today:tj.length,up:upj.length,un:unI.length,ok:paidI.length}[tile]}</span>`;
- const empty=m=>`<div class="job"><p style="color:var(--mut)">${m}</p></div>`;
- $('#lbody').innerHTML={
-  req:reqs.map(r=>`<div class="li"><div class="av">${ini(r.n)}</div><div class="m"><b>${r.n}</b><p>${r.s}, ${r.w}</p></div><button class="btn lav sm" data-acc="${r.id}">Accept</button><button class="btn ghost sm" data-go="rq">Open</button></div>`).join('')||empty('No new requests. New ones from the website show up here.'),
-  today:tj.map(j=>jobRow(j)).join('')||empty('No washes today.'),
-  up:upj.map(j=>jobRow(j,true)).join('')||empty('Nothing booked ahead. Add a wash.'),
-  un:unI.map(i=>invRow(i,`<button class="btn ghost sm" data-remind="${i.id}">Remind</button>`)).join('')||empty('All caught up.'),
-  ok:paidI.map(i=>invRow(i,'')).join('')||empty('Nothing paid yet.')}[tile];
- // rail: waiting on payment
- $('#wn').textContent=unI.length?unI.length+' waiting':'All paid';
- $('#wlist').innerHTML=unI.map(i=>{const a=ago(i.date),late=a>=7;return`<div class="wi"><div class="wt"><div class="m"><b>${cn(i.c)}</b><p>Invoice ${i.id}, ${a} ${a===1?'day':'days'} ago</p></div><b class="am">${money(i.a)}</b></div><div class="wb"><i class="${late?'late':''}" style="width:${Math.max(8,Math.min(100,a/14*100))}%"></i></div><div class="wa"><span class="${late?'lt':''}">${late?'Overdue':'Due soon'}</span><button class="btn ghost sm" data-remind="${i.id}">Remind</button><button class="btn ghost sm" data-link="${i.id}">Pay link</button></div></div>`}).join('')||'<p class="hint" style="padding:6px 22px 20px">Nothing waiting. Nice.</p>';
- // sidebar: next job
- const nx=[...tj.filter(j=>j.st!=='In progress'),...upj][0];
- $('#nextc').innerHTML=nx?`<small>Next wash, ${nx.d===addd(0)?'today':fd(nx.d,{weekday:'short'})} ${T(nx.t)}</small><b>${cn(nx.c)}</b><span>${nx.s}</span>`:'<small>Next wash</small><b>Nothing booked</b>';
- const rc=reqs.length;$$('#rqc,#rqc2').forEach(e=>{e.textContent=rc||'';e.style.display=rc?'':'none'});
- // requests
- $('#rq').innerHTML=reqs.map(r=>`<div class="rq"><div class="hd"><h3>${r.n}</h3><span class="st l">${r.s}</span></div><p class="meta">${r.v} (${r.z}), ${r.w}</p>${r.note?`<p class="nt">${r.note}</p>`:''}<div class="acts"><button class="btn lav sm" data-acc="${r.id}">Accept and schedule</button><button class="btn ghost sm" data-rep="${r.id}">Draft reply</button><button class="btn ghost sm" data-dec="${r.id}">Decline</button></div></div>`).join('')||'<div class="rq"><p style="color:var(--mut)">No requests right now. New ones from the website show up here.</p></div>';
- // schedule
- $('#days').innerHTML=[...Array(7)].map((_,i)=>{const k=addd(i),n=jobs.filter(j=>j.d===k).length,d=new Date(k+'T12:00');return`<button class="day" data-day="${k}" aria-pressed="${k===selDay}"><small>${i?d.toLocaleDateString('en-US',{weekday:'short'}):'Today'}</small><b>${d.getDate()}</b><span>${n} ${n===1?'wash':'washes'}</span></button>`}).join('');
- const sj=jobs.filter(j=>j.d===selDay).sort((a,b)=>a.t.localeCompare(b.t));
- $('#sd').innerHTML=fd(selDay,{weekday:'long',month:'long',day:'numeric'})+`<span>${sj.length} ${sj.length===1?'wash':'washes'}, ${money(sj.reduce((s,j)=>s+j.p,0))}</span>`;
- $('#sl').innerHTML=sj.map(j=>jobRow(j)).join('')||'<div class="job"><p style="color:var(--mut)">Nothing booked. Add a wash to fill this day.</p></div>';
- // clients
- const q=$('#q').value.toLowerCase();
- $('#ct').innerHTML=clients.filter(c=>(cf==='All'||c.t===cf)&&(c.n+c.v+c.t).toLowerCase().includes(q)).map(c=>{const b=inv.filter(i=>i.c===c.id).reduce((s,i)=>s+i.a,0);return`<div class="li click" data-c="${c.id}"><div class="av">${ini(c.n)}</div><div class="m"><b>${c.n}</b><p>${c.t}, ${c.v}. Last wash ${c.last}</p></div><div class="am">${money(b)}</div></div>`}).join('')||'<div class="li"><p style="color:var(--mut)">No clients match.</p></div>';
- // payments
- $('#p1').textContent=money(paid);$('#p2').textContent=money(un);$('#p3').textContent=inv.length;
- $('#pt').innerHTML=inv.filter(i=>pf==='All'||i.s===pf).map(i=>`<div class="li"><div class="av">${ini(cn(i.c))}</div><div class="m"><b>${cn(i.c)}</b><p>Invoice ${i.id}, ${i.date}</p></div><span class="st ${i.s==='Paid'?'ok':'r'}">${i.s}</span><div class="am" style="min-width:70px">${money(i.a)}</div>${i.s==='Paid'?'':`<div class="ra"><button class="btn ghost sm" data-link="${i.id}">Pay link</button><button class="btn ghost sm" data-paid="${i.id}">Mark paid</button></div>`}</div>`).join('')||'<div class="li"><p style="color:var(--mut)">Nothing here.</p></div>';
+ var h=new Date().getHours();$('#gr').innerHTML=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', <b>Herman.</b>';
+ $('#dt').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+ var openL=L.filter(function(x){return x.st<2}),booked=L.filter(function(x){return x.st===2}),nw=L.filter(function(x){return x.st===0}),qt=L.filter(function(x){return x.st===1});
+ var sum=function(a){return a.reduce(function(t,x){return t+x.val},0)};
+ var need=nw.slice().sort(function(a,b){return a.mins-b.mins}).reverse();
+ $('#need').innerHTML=need.length?'<div class="nh"><div><h2>'+need.length+' request'+(need.length>1?'s need':' needs')+' an answer</h2><p>Customers like a reply inside the hour. One tap to answer.</p></div><span class="big num">'+money(sum(need))+'<small>in play</small></span></div><div class="nl">'+need.map(function(x){return '<div class="nr"><img src="assets/'+x.img+'" alt=""><div class="ni"><b>'+x.n+(x.val>=500?' <span class="tag hot">Big job</span>':'')+'</b><small>'+x.s+' · '+x.v+' · '+x.city+'</small><small>Wants '+x.d+', '+x.w.toLowerCase()+'</small></div><span class="ag'+(x.mins>=60?' late':'')+'"><i></i>'+x.age+'</span><b class="nv2 num">'+money(x.val)+'</b><div class="na"><button class="b2" data-open="'+x.id+'">Reply</button><button class="b1" data-open="'+x.id+'" data-mode="accept">Accept</button></div></div>'}).join('')+'</div>':'<div class="nh"><div><h2>You are all caught up</h2><p>No requests waiting. Nice work.</p></div></div>';
+ var wt0=weekTotals();var K=[['Booked this week',wt0.v,'$','+18% vs last week',WK],['Waiting on you',nw.length,'','Oldest: '+(need[0]?need[0].age:'none'),[1,0,2,1,3,2,1,3]],['Waiting on customers',qt.length,'','Worth '+money(sum(qt))+' if they say yes',[2,4,3,5,4,6,5,7]],['Jobs this week',wt0.n,'',jobsFor(DAYS[0]).length+' today, '+(wt0.n-jobsFor(DAYS[0]).length)+' coming up',[4,5,3,6,7,5,8,9]]];
+ $('#kpis').innerHTML=K.map(function(k,i){return '<div class="card kpi"><small>'+k[0]+'</small><b class="num" data-to="'+k[1]+'" data-pre="'+k[2]+'" data-suf="">0</b><div class="d">'+k[3]+'</div>'+spark(k[4])+'</div>'}).join('');
+ $('#newct').textContent=nw.length;$('#revp').textContent='+80% in 8 weeks';
+ var stc=['New','Quoted','Booked','Done'],sub=['Need your answer','Waiting on them','On the schedule','Finished jobs'];
+ $('#stages').innerHTML=ST.map(function(s,i){var a=L.filter(function(x){return x.st===i});return '<button class="stg2" data-go="ld"><small>'+sub[i]+'</small><b>'+s+'</b><span class="num">'+a.length+'</span><em class="num">'+money(sum(a))+'</em></button>'}).join('');
+ $('#fu').innerHTML=qt.length?qt.map(function(x){return '<div class="lrow"><img class="th" src="assets/'+x.img+'" alt=""><span><b>'+x.n+'</b><small>Quoted '+money(x.val)+' · '+x.age.toLowerCase()+'</small></span><button class="b2 sm" data-open="'+x.id+'" data-mode="nudge">Nudge</button></div>'}).join(''):'<p class="hint">Nobody is waiting on you to follow up.</p>';
+ $('#wcn').textContent=qt.length+' quoted';
+ var tj=jobsFor(DAYS[0]),R=tj.map(function(x){return [x.n,x.s,x.t,x.city,x.v]}),dr=['','15 min drive','25 min drive','20 min drive'];
+ $('#route').innerHTML=R.length?R.map(function(r,i){return (i?'<div class="drv">'+dr[Math.min(i,3)]+'</div>':'')+'<div class="stop'+(i===0?' now':'')+'"><span class="dt"></span><span><b>'+r[0]+'</b><small>'+r[1]+'</small></span><em>'+r[2]+'</em></div>'}).join(''):'<p class="hint">Nothing booked today.</p>';
+ var wt=weekTotals();$('#dayft').innerHTML='<span>Today</span><b class="num">'+money(R.reduce(function(t,r){return t+r[4]},0))+'</b><span>'+R.length+' job'+(R.length===1?'':'s')+'</span>';
+ $('#maps').href='https://www.google.com/maps/dir/'+(R.length?R:[['','','','Ventura']]).map(function(r){return encodeURIComponent(r[3]+', CA')}).join('/');
+ goalCard();board();week();custs();
+ chart();
 }
-/* ---- payments: reads config.js, works with Stripe or any link-based provider ---- */
-async function payLink(id){
- const i=inv.find(x=>x.id===id),cfg=(window.Z60&&Z60.payments)||{};
- const text=u=>`Hi ${cn(i.c).replace('Sample ','')}, thanks for choosing ${(window.Z60&&Z60.business.name)||'Zero 2 60 Experience'}. Your total is ${money(i.a)}. Pay here: ${u}`;
- const share=async u=>{const m=text(u);try{await navigator.clipboard.writeText(m);toast('Payment message copied. Paste it into a text.')}catch(_){open(`<h2>Payment message</h2><div class="draft">${m}</div>`)}};
- if(cfg.mode==='stripe-api'){
-  try{toast('Creating pay link...');const r=await fetch('/.netlify/functions/create-payment-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:i.a,description:'Invoice '+i.id,client:cn(i.c),invoice:i.id})});
-   const d=await r.json();if(!r.ok||!d.url)throw 0;return share(d.url)}catch(_){return toast('Could not create a Stripe link. See SETUP.md.')}}
- const tpl=cfg.linkTemplate;
- if(tpl&&!/PASTE/.test(tpl))return share(tpl.replace('{amount}',i.a).replace('{invoice}',i.id));
- toast('Preview only. Add your payment link in config.js (see SETUP.md).')}
-/* ---- drawer ---- */
-function open(html){$('#dr').innerHTML='<button class="x" id="cx2" aria-label="Close">&times;</button>'+html;$('#dr').classList.add('on');$('#veil').classList.add('on')}
-function close(){$('#dr').classList.remove('on');$('#veil').classList.remove('on')}
-const PR={'Exterior Reset':60,'Interior Reset':60,'Full Detail':325};
-function newWash(cid,svc){
- open(`<h2>New wash</h2><form class="fm" id="jf"><div class="w"><label>Client</label><select id="jc">${clients.map(c=>`<option value="${c.id}" ${c.id==cid?'selected':''}>${c.n}</option>`).join('')}</select></div>
- <div><label>Service</label><select id="js">${Object.keys(PR).map(s=>`<option ${s===svc?'selected':''}>${s}</option>`).join('')}</select></div>
- <div><label>Vehicle size</label><select id="jz"><option>Car</option><option>SUV or truck</option><option>Large or 3-row</option></select></div>
- <div><label>Day</label><input type="date" id="jd" value="${addd(1)}"></div><div><label>Time</label><input type="time" id="jt" value="10:00"></div>
- <div><label>Price ($)</label><input type="number" id="jp" value="${PR[svc||'Exterior Reset']}" min="0"></div>
- <div><label>Repeat</label><select id="jr"><option>One time</option><option>Weekly</option><option>Every 2 weeks</option><option>Monthly</option></select></div>
- <div class="w"><button class="btn lav" type="submit" style="width:100%;padding:16px">Add to schedule</button></div></form><div id="jm"></div>`);
- $('#js').onchange=()=>{$('#jp').value=PR[$('#js').value]};
- $('#jf').onsubmit=e=>{e.preventDefault();const c=+$('#jc').value;
-  jobs.push({id:Date.now(),c,s:$('#js').value,d:$('#jd').value,t:$('#jt').value,p:+$('#jp').value||0,st:'Booked',r:$('#jr').value});
-  const m=`Hi, this is Zero 2 60 Experience. You're booked for a ${$('#js').value} on ${fd($('#jd').value,{weekday:'long',month:'long',day:'numeric'})} at ${T($('#jt').value)}. Final price is confirmed before we start. Reply here if anything changes.`;
-  $('#jm').innerHTML=`<div class="draft"><b>Confirmation drafted</b>\n${m}</div><button class="btn ghost sm" style="margin-top:12px" id="cpm">Copy message</button>`;
-  $('#cpm').onclick=async()=>{try{await navigator.clipboard.writeText(m);toast('Copied')}catch(_){toast('Select the text to copy')}};
-  selDay=$('#jd').value;render();toast('Added to schedule')}}
-function addClient(){
- open(`<h2>Add client</h2><form class="fm" id="af"><div class="w"><label>Name</label><input id="an" required></div><div><label>Type</label><select id="at"><option>Personal</option><option>Fleet</option></select></div><div><label>Vehicles</label><input id="av" placeholder="e.g. 2022 Camry"></div><div class="w"><label>Notes</label><textarea id="ano" rows="3"></textarea></div><div class="w"><button class="btn lav" type="submit" style="width:100%;padding:16px">Save client</button></div></form>`);
- $('#af').onsubmit=e=>{e.preventDefault();clients.push({id:Date.now(),n:$('#an').value,t:$('#at').value,v:$('#av').value||'-',last:'Never',note:$('#ano').value});close();render();toast('Client added')}}
-/* ---- events ---- */
-document.addEventListener('click',e=>{
- const t=e.target.closest('button,.li.click,[data-go]');if(!t)return;
- if(t.id==='cx2'||t.id==='veil')return close();
- if(t.dataset.v)go(t.dataset.v);
- if(t.dataset.tile){tile=t.dataset.tile;render()}
- if(t.closest('#rng')&&t.dataset.r){rng=+t.dataset.r;$$('#rng button').forEach(b=>b.setAttribute('aria-pressed',b===t));chart()}
- if(t.id==='goalb'){open(`<h2>Weekly goal</h2><form class="fm" id="gf"><div class="w"><label>Goal for the next 7 days ($)</label><input type="number" id="gv" min="100" step="50" value="${goal}"></div><div class="w"><button class="btn lav" type="submit" style="width:100%;padding:16px">Save goal</button></div></form>`);$('#gf').onsubmit=e=>{e.preventDefault();goal=Math.max(100,+$('#gv').value||goal);close();render();toast('Goal updated')}}
- if(t.dataset.go)go(t.dataset.go);
- if(t.dataset.new)newWash();
- if(t.id==='addc')addClient();
- if(t.dataset.day){selDay=t.dataset.day;render()}
- if(t.dataset.remind)toast('Reminder drafted for invoice '+t.dataset.remind+'. Preview only.');
- if(t.dataset.link)payLink(t.dataset.link);
- if(t.dataset.paid){inv.find(i=>i.id===t.dataset.paid).s='Paid';render();toast('Marked paid')}
- if(t.dataset.done){const j=jobs.find(j=>j.id==t.dataset.done);jobs=jobs.filter(x=>x!==j);inv.unshift({id:String(1043+inv.length-6),c:j.c,a:j.p,s:'Unpaid',date:'Today'});render();toast('Done. Invoice created.')}
- if(t.dataset.acc){const r=reqs.find(r=>r.id==t.dataset.acc);const id=Date.now();clients.push({id,n:r.n,t:r.s.startsWith('Fleet')?'Fleet':'Personal',v:r.v,last:'New',note:r.note});
-  const svc=PR[r.s]!==undefined?r.s:'Exterior Reset';jobs.push({id,c:id,s:svc,d:addd(1),t:'10:00',p:r.p||PR[svc],st:'Booked'});reqs=reqs.filter(x=>x!==r);selDay=addd(1);render();toast('Scheduled for tomorrow at 10:00 am')}
- if(t.dataset.dec){reqs=reqs.filter(r=>r.id!=t.dataset.dec);render();toast('Request declined')}
- if(t.dataset.rep){const r=reqs.find(r=>r.id==t.dataset.rep);const m=`Hi ${r.n.replace('Sample ','')}, thanks for reaching out to Zero 2 60 Experience about a ${r.s}. Here is your price and times: [add price]. Reply to lock in a time.`;navigator.clipboard&&navigator.clipboard.writeText(m).then(()=>toast('Reply copied'),()=>toast('Reply drafted'))}
- if(t.closest('#cf')&&t.dataset.f){cf=t.dataset.f;$$('#cf .chip').forEach(b=>b.setAttribute('aria-pressed',b===t));render()}
- if(t.closest('#pf')&&t.dataset.f){pf=t.dataset.f;$$('#pf .chip').forEach(b=>b.setAttribute('aria-pressed',b===t));render()}
- if(t.dataset.c){const c=clients.find(c=>c.id==t.dataset.c),b=inv.filter(i=>i.c===c.id);
-  open(`<span class="st ${c.t==='Fleet'?'l':''}">${c.t}</span><h2>${c.n}</h2><div class="dr"><span>Vehicles</span><span>${c.v}</span></div><div class="dr"><span>Last wash</span><span>${c.last}</span></div><div class="dr"><span>Billed</span><span>${money(b.reduce((s,i)=>s+i.a,0))}</span></div><div class="dr"><span>Unpaid</span><span>${money(b.filter(i=>i.s!=='Paid').reduce((s,i)=>s+i.a,0))}</span></div><p style="margin:22px 0 6px;color:var(--mut);font-size:14px">Notes</p><p>${c.note||'No notes yet.'}</p><button class="btn lav" style="margin-top:26px;width:100%;padding:16px" id="cbk" data-cid="${c.id}">Book a wash</button>`)}
- if(t.id==='cbk'){const id=+t.dataset.cid;newWash(id)}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-$('#q').addEventListener('input',render);
-$('#veil').addEventListener('click',close);
-let ok=false;try{ok=sessionStorage.getItem('z60own')==='1'}catch(_){}
-if(ok)enter();
+function animate(){$$('.kpi b').forEach(function(b){var o=b.dataset;var t0=performance.now(),to=+o.to;(function f(t){var k=Math.min(1,(t-t0)/1000),e=1-Math.pow(1-k,3);b.textContent=o.pre+Math.round(to*e).toLocaleString()+o.suf;if(k<1)requestAnimationFrame(f)})(t0)});
+ setTimeout(function(){$$('.fr u').forEach(function(u){u.style.width=u.dataset.w+'%'})},60);var p=$('#rev path.ln');if(p){var l=p.getTotalLength();p.style.transition='none';p.style.strokeDasharray=l;p.style.strokeDashoffset=l;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)';p.style.strokeDashoffset=0}}
+function chart(){var box=$('#rev'),W=760,H=250,pad=30,mx=Math.max(Math.max.apply(0,WK),GOAL.w)*1.15,pts=WK.map(function(v,i){return [pad+i*(W-pad*2)/(WK.length-1),H-30-(v/mx)*(H-50)]});
+ var d='M'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' L');
+ var lbl=['W1','W2','W3','W4','W5','W6','W7','Now'];
+ box.querySelector('svg')&&box.querySelector('svg').remove();
+ box.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a4f5" stop-opacity=".4"/><stop offset="1" stop-color="#b9a4f5" stop-opacity="0"/></linearGradient></defs>'+[0,1,2,3].map(function(i){var y=20+i*(H-50)/3;return '<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.06)"/>'}).join('')+'<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+(H-30-(GOAL.w/mx)*(H-50))+'" y2="'+(H-30-(GOAL.w/mx)*(H-50))+'" stroke="rgba(93,224,138,.55)" stroke-dasharray="5 6"/><text x="'+(pad+4)+'" y="'+(H-38-(GOAL.w/mx)*(H-50))+'" fill="#5de08a" font-size="12">Weekly goal '+money(GOAL.w)+'</text><path d="'+d+' L'+pts[7][0]+','+(H-30)+' L'+pts[0][0]+','+(H-30)+'Z" fill="url(#ag)"/><path class="ln" d="'+d+'" fill="none" stroke="#b9a4f5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line id="cx" y1="10" y2="'+(H-30)+'" stroke="rgba(185,164,245,.5)" stroke-dasharray="3 4" opacity="0"/><circle id="cd" r="5.5" fill="#08070d" stroke="#b9a4f5" stroke-width="2.5" opacity="0"/>'+pts.map(function(p,i){return '<text x="'+p[0]+'" y="'+(H-8)+'" text-anchor="middle" fill="rgba(243,241,248,.45)" font-size="12">'+lbl[i]+'</text>'}).join('')+'</svg>');
+ var tip=$('#tip'),svg=box.querySelector('svg'),cx=$('#cx'),cd=$('#cd');
+ svg.addEventListener('mousemove',function(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(7,Math.round((x-pad)/((W-pad*2)/7))));var p=pts[i];cx.setAttribute('x1',p[0]);cx.setAttribute('x2',p[0]);cx.setAttribute('opacity',1);cd.setAttribute('cx',p[0]);cd.setAttribute('cy',p[1]);cd.setAttribute('opacity',1);tip.style.opacity=1;tip.style.left=(p[0]/W*r.width)+'px';tip.style.top=(p[1]/H*r.height)+'px';tip.innerHTML='<span>'+lbl[i]+'</span><b>'+money(WK[i])+'</b>'});
+ svg.addEventListener('mouseleave',function(){tip.style.opacity=0;cx.setAttribute('opacity',0);cd.setAttribute('opacity',0)})}
+/* board */
+function card(x){return '<div class="lc" draggable="true" data-id="'+x.id+'" data-open="'+x.id+'"><div class="r1"><b>'+x.n+'</b>'+(x.st===0?'<span class="tag new">New</span>':x.val>=500?'<span class="tag hot">Big job</span>':'<span class="tag">'+x.age+'</span>')+'</div><p>'+x.s+' · '+x.v+'<br>'+x.d+', '+x.w.toLowerCase()+'</p><div class="r3"><span>'+x.city+'</span><strong>'+money(x.val)+'</strong></div></div>'}
+var lcur=0;
+function board(){var dn=L.filter(function(x){return x.st===4}).length;var bp=$('#v-ld .top p');if(bp)bp.textContent='Drag a card to move it, or open it to reply.'+(dn?' '+dn+' declined.':'');$('#board').innerHTML=ST.map(function(s,i){var a=L.filter(function(x){return x.st===i});return '<div class="col'+(i===lcur?' cur':'')+'" data-st="'+i+'"><h3>'+s+'<span>'+a.length+' · '+money(a.reduce(function(t,x){return t+x.val},0))+'</span></h3>'+a.map(card).join('')+'</div>'}).join('');
+ var lt=$('#ltabs');if(lt){lt.innerHTML=ST.map(function(n,i){var k=L.filter(function(x){return x.st===i}).length;return '<button data-i="'+i+'" class="'+(i===lcur?'on':'')+'">'+n+' <b>'+k+'</b></button>'}).join('');$$('#ltabs button').forEach(function(b){b.onclick=function(){lcur=+b.dataset.i;board()}})}
+ $$('.lc').forEach(function(c){c.addEventListener('dragstart',function(e){c.classList.add('drag');e.dataTransfer.setData('t',c.dataset.id)});c.addEventListener('dragend',function(){c.classList.remove('drag')})});
+ $$('.col').forEach(function(c){c.addEventListener('dragover',function(e){e.preventDefault();c.classList.add('over')});c.addEventListener('dragleave',function(){c.classList.remove('over')});c.addEventListener('drop',function(e){e.preventDefault();c.classList.remove('over');move(+e.dataTransfer.getData('t'),+c.dataset.st)})})}
+function move(id,st){var x=L.filter(function(l){return l.id===id})[0];if(!x||x.st===st)return;x.st=st;toast(x.n+' moved to '+ST[st]);render();if(cur===id)open(id)}
+var DAYS=['Wed, Dec 30','Thu, Dec 31','Fri, Jan 1','Sat, Jan 2','Mon, Jan 4','Tue, Jan 5'],TM={Morning:['9:00 AM',540],Midday:['12:00 PM',720],Afternoon:['2:00 PM',840]},EX={'Wed, Dec 30':[{t:'3:30 PM',k:930,n:'Ventura Paint & Body',s:'Fleet route · 4 vans',v:640,f:1,city:'Ventura'}]};
+function jobsFor(d){var j=L.filter(function(x){return x.st===2&&x.d===d}).map(function(x){return {t:TM[x.w][0],k:TM[x.w][1],n:x.n,s:x.s+' · '+x.city,v:x.val,f:x.v==='Fleet',city:x.city,id:x.id}});return j.concat(EX[d]||[]).sort(function(a,b){return a.k-b.k})}
+function weekTotals(){var n=0,v=0;DAYS.forEach(function(d){var j=jobsFor(d);n+=j.length;v+=j.reduce(function(t,x){return t+x.v},0)});return {n:n,v:v}}
+var csort='spent',cq='';
+function custs(){var tot=CUST.reduce(function(t,c){return t+c[3]},0),rep=CUST.filter(function(c){return c[2]>1}).length;
+ $('#csum').innerHTML='<div><small>Customers</small><b class="num">'+CUST.length+'</b></div><div><small>Lifetime value</small><b class="num">'+money(tot)+'</b></div><div><small>Come back for more</small><b class="num">'+Math.round(rep/CUST.length*100)+'%</b></div><div><small>Average per customer</small><b class="num">'+money(Math.round(tot/CUST.length))+'</b></div>';
+ var mx=Math.max.apply(0,CUST.map(function(c){return c[3]}));var rows=CUST.filter(function(c){return !cq||(c[0]+c[1]).toLowerCase().indexOf(cq)>-1}).sort(function(a,b){return csort==='spent'?b[3]-a[3]:csort==='visits'?b[2]-a[2]:a[5]-b[5]});
+ $('#ctb').innerHTML=rows.map(function(c){var ph=c[6],tag=c[3]>=900?'<span class="tag hot">Top customer</span>':c[2]>=4?'<span class="tag new">Regular</span>':c[2]===1?'<span class="tag">New</span>':'';return '<tr class="cl"><td><span class="n"><span class="av">'+initials(c[0])+'</span><span>'+c[0]+'<small class="sb">'+c[1]+'</small></span>'+tag+'</span></td><td class="num">'+c[2]+'</td><td class="num"><b>'+money(c[3])+'</b><i class="bar2"><u style="width:'+(c[3]/mx*100)+'%"></u></i></td><td>'+c[4]+'</td><td><a class="b2 sm" href="sms:'+ph+'?&body='+encodeURIComponent('Hi '+c[0].split(' ')[0]+', Herman from Zero 2 60 Experience. It has been a little while! Want me to come out and freshen up the '+(c[1]==='4 vans'?'vans':c[1].toLowerCase())+'?')+'">Text</a></td></tr>'}).join('')||'<tr><td colspan="5" class="hint">No match</td></tr>'}
+var dsel=0;
+function week(){var wt=weekTotals(),best=DAYS.filter(function(d){return jobsFor(d).length<2})[0]||'';
+ $('#wsum').innerHTML='<div><small>Jobs booked</small><b class="num">'+wt.n+'</b></div><div><small>Money booked</small><b class="num">'+money(wt.v)+'</b></div><div><small>Open days</small><b class="num">'+DAYS.filter(function(d){return !jobsFor(d).length}).length+'</b></div><div><small>Best day to add a job</small><b>'+(best||'None').split(',')[0]+(best?' '+best.split(' ')[2]:'')+'</b></div>';
+ $('#dpick').innerHTML=DAYS.map(function(d,i){var p=d.split(', '),n=jobsFor(d).length;return '<button data-i="'+i+'" class="'+(i===dsel?'on':'')+'"><small>'+p[0]+'</small><b>'+p[1].split(' ')[1]+'</b><i>'+(n?n+' job'+(n>1?'s':''):'open')+'</i></button>'}).join('');$$('#dpick button').forEach(function(b){b.onclick=function(){dsel=+b.dataset.i;week()}});
+ $('#week').innerHTML=DAYS.map(function(d,i){var j=jobsFor(d),tot=j.reduce(function(t,x){return t+x.v},0),p=d.split(', ');return '<div class="card day'+(i===0?' today':'')+(i===dsel?' sel':'')+'"><h3>'+p[0]+(i===0?' · Today':'')+'<b>'+p[1].split(' ')[1]+' <em>'+p[1].split(' ')[0]+'</em></b><span class="dm">'+(j.length?j.length+' job'+(j.length>1?'s':'')+' · '+money(tot):'Open day')+'</span></h3>'+j.map(function(x){return '<div class="job'+(x.f?' f':'')+'"'+(x.id?' data-open="'+x.id+'"':'')+'><small>'+x.t+'</small><b>'+x.n+'</b><small>'+x.s+'</small></div>'}).join('')+(j.length<3?'<button class="fill" data-fill="'+d+'">+ '+(j.length?'Add another job':'Fill this day')+'</button>':'')+'</div>'}).join('')}
+function stateLine(x){var m={0:['New request','Waiting for your answer'],1:['Quoted','Waiting on '+x.n.split(' ')[0]+' to reply'],2:['Booked',x.d+', '+x.w.toLowerCase()],3:[x.paid?'Paid':'Done',x.paid?money(x.val)+' via '+x.pm:'Payment not recorded yet'],4:['Declined','Closed with a polite reply']}[x.st];return '<span class="tag '+(x.st===0?'new':'')+'">'+m[0]+'</span> <span>'+m[1]+'</span>'}
+function first(x){return x.st===3?text(x,'thanks'):x.st===2?text(x,'confirm'):text(x,'price')}
+function days(){var o=[],d=new Date(2026,11,31);while(o.length<5){d=new Date(d.getTime()+864e5);if(d.getDay()!==0)o.push(d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}return o}
+
+var KW=[[/milk|spill|sticky|soda|juice/i,'Spilled milk'],[/mud|dirt|sand|dust storm|caked/i,'Heavy mud'],[/pet|dog hair|cat hair|hair/i,'Pet hair'],[/smoke|odor|smell|mold|vomit/i,'Smoke or odor'],[/stain|grease|oil|paint/i,'Stains']];
+var RS=[['Spilled milk','the spilled milk and the extra cleaning it needs'],['Heavy mud','the heavy mud and buildup'],['Pet hair','the pet hair'],['Smoke or odor','the smoke or odor treatment'],['Stains','the stains that need treating'],['Larger vehicle','the larger size of the vehicle']];
+function flag(x){if(x.st>1||x.val>=100&&x.cd!=='Heavy mess')return null;var h=null;KW.forEach(function(k){if(!h&&k[0].test((x.nt||'')))h=k[1]});if(!h&&x.cd==='Heavy mess'&&x.val<100)h='Heavy mess';return h}
+function sugg(x){return x.val<100?x.val*2:Math.round(x.val*1.2/5)*5}
+function applyPrice(x){x.was=x.was||x.val;x.val=x.newval;x.st=1;x.pend=0;toast('Price updated to '+money(x.val)+'. Waiting on '+x.n.split(' ')[0]);render()}
+function actions(x){var c=function(k,l,cl){return '<button data-a="'+k+'" class="'+(cl||'')+'">'+l+'</button>'};
+ if(x.st<=1)return '<div class="chips big" id="ac">'+c('accept','Accept and confirm','go')+c('resched','Suggest a new time')+c('photos','Ask for photos')+c('price','Change the price')+c('decline','Decline','no')+'</div><div id="sub"></div>';
+ if(x.st===2)return '<div class="chips big" id="ac">'+c('omw','On my way')+c('resched','Reschedule')+c('done','Mark job done','go')+c('decline','Cancel job','no')+'</div><div id="sub"></div>';
+ if(x.st===3)return x.paid?'<div class="chips big"><button class="on">Paid in full</button></div><div id="sub"></div>':'<h4 style="margin-top:2px">How did they pay?</h4><div class="chips big" id="pm">'+['Card on site','Cash','Zelle','Venmo','Check'].map(function(m){return '<button data-m="'+m+'">'+m+'</button>'}).join('')+'</div><div id="sub"></div>';
+ return '<div class="chips big"><button data-a="reopen">Reopen this lead</button></div><div id="sub"></div>'}
+function setText(x,t){$('#rt').value=t;var a=$('#snd');if(a)a.href=a.href.split('?')[0]+'?&body='+encodeURIComponent(t)}
+function wire(x){
+ $$('#ac button').forEach(function(b){b.onclick=function(){var k=b.dataset.a,sub=$('#sub');$$('#ac button').forEach(function(z){z.classList.remove('on')});b.classList.add('on');sub.innerHTML='';
+  if(k==='accept'){x.pend='accept';setText(x,text(x,'confirm'));sub.innerHTML='<h4>Send this to book it</h4><button class="cfm ok" id="mb">Or mark booked without texting</button>';$('#mb').onclick=function(){x.pend=0;x.st=2;x.alt=null;toast(x.n.split(" ")[0]+' booked for '+x.d);render();open(x.id)}}
+  else if(k==='price'){var base=x.was||x.val,rsn=flag(x)||'',pre=RS.filter(function(r){return r[0]===rsn})[0]||RS[0],cr=pre[1];x.newval=sugg(x);x.pend='price';
+   sub.innerHTML='<h4>New price</h4><div class="gcol"><span class="gd">$</span><input id="np" type="number" inputmode="numeric" min="0" step="5" value="'+x.newval+'"></div><div class="chips" id="npc"><button data-d="25">+$25</button><button data-d="50">+$50</button><button data-d="100">+$100</button><button data-d="-25">-$25</button></div><h4>Why it costs more</h4><div class="chips" id="npr">'+RS.map(function(r){return '<button data-t="'+r[1]+'" class="'+(r[0]===pre[0]?'on':'')+'">'+r[0]+'</button>'}).join('')+'</div><button class="cfm ok" id="npu">Update price without texting</button>';
+   var np=$('#np'),mk=function(){x.newval=Math.max(0,Math.round(+np.value)||0);setText(x,text(x,'newprice',{base:base,nv:x.newval,why:cr}))};
+   np.oninput=mk;$$('#npc button').forEach(function(z){z.onclick=function(){np.value=Math.max(0,(+np.value||0)+ +z.dataset.d);mk()}});
+   $$('#npr button').forEach(function(z){z.onclick=function(){$$('#npr button').forEach(function(q){q.classList.remove('on')});z.classList.add('on');cr=z.dataset.t;mk()}});
+   $('#npu').onclick=function(){if(!x.newval){toast('Enter a price first');return}applyPrice(x);open(x.id)};mk()}
+  else if(k==='photos'){setText(x,text(x,'photos'))}
+  else if(k==='omw'){setText(x,text(x,'omw'))}
+  else if(k==='done'){x.st=3;toast('Job marked done');render();open(x.id)}
+  else if(k==='resched'){sub.innerHTML='<h4>Offer another day</h4><div class="chips" id="dy">'+days().map(function(d){return '<button data-d="'+d+'">'+d+'</button>'}).join('')+'</div>';$$('#dy button').forEach(function(z){z.onclick=function(){$$('#dy button').forEach(function(q){q.classList.remove('on')});z.classList.add('on');x.alt=z.dataset.d;setText(x,text(x,'resched'));x.pend=1}});$('#dy button').click()}
+  else if(k==='decline'){sub.innerHTML='<h4>Reason (kept polite)</h4><div class="chips" id="rs">'+[['Fully booked','I am fully booked around then'],['Too far','That is outside my service area'],['Not a fit','That is not a service I offer']].map(function(r){return '<button data-w="'+r[1]+'">'+r[0]+'</button>'}).join('')+'</div><button class="cfm" id="cfd">Decline and close lead</button>';$$('#rs button').forEach(function(z){z.onclick=function(){$$('#rs button').forEach(function(q){q.classList.remove('on')});z.classList.add('on');x.why=z.dataset.w;setText(x,text(x,'decline'))}});$('#rs button').click();$('#cfd').onclick=function(){x.st=4;toast('Lead declined and closed');render();close()}}
+ }});
+ $$('#pm button').forEach(function(b){b.onclick=function(){x.paid=1;x.pm=b.dataset.m;toast(money(x.val)+' recorded as paid ('+x.pm+')');render();open(x.id)}});
+ var re=$('[data-a=reopen]');if(re)re.onclick=function(){x.st=0;render();open(x.id)};
+ var snd=$('#snd');if(snd)snd.addEventListener('click',function(){if(x.pend==='price'){applyPrice(x)}else if(x.pend==='accept'){x.pend=0;x.st=2;toast(x.n.split(' ')[0]+' booked for '+x.d);render()}else if(x.pend){x.pend=0;x.st=1;x.d=x.alt||x.d;toast('Sent. Lead is now waiting on a reply');render()}else if(x.st===0){x.st=1;render()}})}
+/* drawer */
+var drw=$('#drw');
+var WIN=['Morning','Midday','Afternoon'];
+function winOf(k){return k<660?'Morning':k<780?'Midday':'Afternoon'}
+function freeWins(d){var used=jobsFor(d).map(function(j){return winOf(j.k)});return WIN.filter(function(w){return used.indexOf(w)<0})}
+var SV=[['Exterior Reset',60],['Interior Reset',60],['Full Detail',325],['Fleet or school route',640]];
+function fillDay(d,just){cur=null;var fw=freeWins(d),p=d.split(', ');
+ var cand=L.filter(function(x){return x.st<2}).sort(function(a,b){return (b.d===d)-(a.d===d)||a.mins-b.mins});
+ var jb=just?L.filter(function(l){return l.id===just})[0]:null;
+ drw.innerHTML='<div class="dh"><div><h2>Fill '+p[0]+' '+p[1]+'</h2><p>'+(fw.length?fw.length+' open window'+(fw.length>1?'s':'')+': '+fw.join(', ').toLowerCase():'Fully booked. You can still add a job by hand.')+'</p></div><button class="x" id="dx" aria-label="Close">✕</button></div><div class="db">'+
+ (jb?'<div class="okb"><b>'+jb.n+' is booked for '+jb.d+', '+jb.w.toLowerCase()+'.</b><a class="b1" href="sms:'+(/^[\d-]+$/.test(jb.c)?jb.c.replace(/-/g,''):'')+'?&body='+encodeURIComponent(text(jb,'confirm'))+'">Text them the confirmation</a></div>':'')+
+ '<div class="fs"><h4>Leads waiting on a time</h4>'+(cand.length&&fw.length?cand.map(function(x){return '<div class="fc"><div class="fi"><b>'+x.n+'</b><small>'+x.s+' · '+x.v+' · '+x.city+'</small><small>'+(x.d===d?'Asked for this day':'Asked for '+x.d+', '+x.w.toLowerCase())+'</small></div><strong>'+money(x.val)+'</strong><div class="chips">'+fw.map(function(w){return '<button data-bk="'+x.id+'" data-w="'+w+'">Book '+w.toLowerCase()+'</button>'}).join('')+'</div></div>'}).join(''):'<p class="hint">'+(fw.length?'No leads are waiting right now.':'No open windows left on this day.')+'</p>')+'</div>'+
+ (fw.length?'<div class="fs"><h4>Add your own job</h4><div class="fform"><input id="fn" placeholder="Customer name" autocomplete="off"><select id="fsv">'+SV.map(function(v,i){return '<option value="'+i+'">'+v[0]+' · from '+money(v[1])+'</option>'}).join('')+'</select><div class="chips" id="fw">'+fw.map(function(w,i){return '<button data-w="'+w+'" class="'+(i?'':'on')+'">'+w+'</button>'}).join('')+'</div><input id="fc" placeholder="City (optional)" autocomplete="off"><button class="b1" id="fadd">Add to '+p[0]+' '+p[1]+'</button></div></div>':'')+
+ '<div class="fs"><h4>Or offer it to a past customer</h4>'+CUST.slice(0,4).map(function(c){var m='Hi '+c[0].split(" ")[0]+', Herman from Zero 2 60 Experience. I have an opening on '+d+' and could come out to you. Want me to hold a spot?';return '<div class="fc one"><div class="fi"><b>'+c[0]+'</b><small>'+c[2]+' visit'+(c[2]>1?'s':'')+' · last '+c[4]+'</small></div><a class="b2 sm" href="sms:'+c[6]+'?&body='+encodeURIComponent(m)+'">Text offer</a></div>'}).join('')+'</div></div>';
+ drw.classList.add('on');$('#scrim').classList.add('on');drw.setAttribute('aria-hidden','false');$('#dx').onclick=close;
+ $$('[data-bk]').forEach(function(b){b.onclick=function(){var x=L.filter(function(l){return l.id===+b.dataset.bk})[0];x.d=d;x.w=b.dataset.w;x.st=2;toast(x.n.split(' ')[0]+' booked for '+d);render();fillDay(d,x.id)}});
+ var sw=fw[0];$$('#fw button').forEach(function(b){b.onclick=function(){$$('#fw button').forEach(function(z){z.classList.remove('on')});b.classList.add('on');sw=b.dataset.w}});
+ var fa=$('#fadd');if(fa)fa.onclick=function(){var nm=$('#fn').value.trim();if(!nm){toast('Add a customer name first');$('#fn').focus();return}var sv=SV[+$('#fsv').value],id=Math.max.apply(0,L.map(function(l){return l.id}))+1;L.push({id:id,mins:0,n:nm,c:'-',v:sv[0].indexOf('Fleet')===0?'Fleet':'Car',s:sv[0],cd:'Daily grime',img:'clean.jpg',d:d,w:sw,city:$('#fc').value.trim()||'Ventura County',nt:'',val:sv[1],st:2,age:'Just added',src:'Added by you'});toast(nm+' added to '+d);render();fillDay(d)}}
+
+function text(x,k,o){var first=x.n.split(' ')[0];if(k==='newprice'){var b=o.base,n=o.nv;return 'Hi '+first+', Herman from Zero 2 60 Experience. Thanks for the details. Because of '+o.why+', the '+x.s+' on your '+x.v.toLowerCase()+' will be $'+n+' instead of $'+b+'. That way I can do it properly and it comes out looking great. Want me to come out on '+x.d+' at that price? If you would rather stay at $'+b+', I can do a lighter pass instead.'}var rs=x.alt||x.d;var T={nudge:'Hi '+first+', Herman from Zero 2 60 Experience. Just checking in on the '+x.s+' for your '+x.v.toLowerCase()+'. Still want me to come out on '+x.d+'? Happy to adjust the time if that helps.',decline:'Hi '+first+', this is Herman from Zero 2 60 Experience. Thanks so much for thinking of us. '+(x.why||'I am not able to take this one')+', so I cannot fit it in. I really appreciate you reaching out and hope to help next time.',resched:'Hi '+first+', Herman from Zero 2 60 Experience. I cannot do '+x.d+', but I can do '+rs+' in the '+x.w.toLowerCase()+'. Does that work for you?',price:'Hi '+first+', this is Herman from Zero 2 60 Experience. Thanks for reaching out! For the '+x.s+' on your '+x.v.toLowerCase()+', the price is '+money(x.val)+'. I can come to you in '+x.city+' on '+x.d+' in the '+x.w.toLowerCase()+'. Does that work?',photos:'Hi '+first+', Herman from Zero 2 60 Experience. Thanks for the request! Could you text me a couple of photos of the '+x.v.toLowerCase()+' so I can confirm the price before I come out?',time:'Hi '+first+', Herman from Zero 2 60 Experience. '+x.d+' is tight for me. Could we do the day after, in the '+x.w.toLowerCase()+'?',omw:'Hi '+first+', Herman here. I am on my way to you now and should arrive in about 20 minutes.',thanks:'Hi '+first+', thank you for choosing Zero 2 60 Experience! Total today is '+money(x.val)+'. If you are happy with the work, a quick review on Yelp means a lot to a small business.',confirm:'Hi '+first+', you are on the schedule! '+x.d+' in the '+x.w.toLowerCase()+' in '+x.city+'. I will text when I am on my way. Thanks, Herman.'};return T[k]}
+function open(id,mode){var x=L.filter(function(l){return l.id===id})[0];cur=id;
+ drw.innerHTML='<div class="dh"><div><h2>'+x.n+'</h2><p>'+x.age+' · '+x.src+'</p></div><button class="x" id="dx" aria-label="Close">✕</button></div><div class="db"><div class="ph3"><img src="assets/'+x.img+'" alt=""><div class="cap"><img src="assets/'+x.img+'" alt="" style="object-position:30% 60%"><span>Condition: '+x.cd+'</span></div></div>'+
+ (flag(x)?'<div class="flag"><div><b>This may cost more than '+money(x.val)+'</b><span>'+(x.nt?'Their note mentions '+flag(x).toLowerCase()+', but they picked the '+x.s+' at '+money(x.val)+'.':'They marked '+x.cd.toLowerCase()+' but picked a basic price.')+'</span></div><button id="fadj">Adjust price</button></div>':'')+'<div class="state">'+stateLine(x)+'</div>'+'<div class="kv"><div><small>Service</small><b>'+x.s+'</b></div><div><small>Vehicle</small><b>'+x.v+'</b></div><div><small>Preferred time</small><b>'+x.d+', '+x.w+'</b></div><div><small>Location</small><b>'+x.city+'</b></div><div><small>Estimated value</small><b>'+money(x.val)+(x.was?' <s class="was">'+money(x.was)+'</s>':'')+'</b></div><div><small>Contact</small><b>'+x.c+'</b></div>'+(x.nt?'<div class="full"><small>Customer notes</small><b style="font-weight:500">'+x.nt+'</b></div>':'')+'</div>'+
+ '<div class="rep" id="rp"><h4>Your response</h4>'+actions(x)+'<textarea id="rt">'+first(x)+'</textarea></div></div>'+
+ '<div class="df"><button id="cpy">Copy reply</button><a class="pri" id="snd" href="sms:'+(/^[\d-]+$/.test(x.c)?x.c.replace(/-/g,''):'')+'?&body='+encodeURIComponent(first(x))+'">Text '+x.n.split(' ')[0]+'</a></div>';
+ drw.classList.add('on');$('#scrim').classList.add('on');drw.setAttribute('aria-hidden','false');
+ $('#dx').onclick=close;
+ wire(x);var fj=$('#fadj');if(fj)fj.onclick=function(){$('#ac [data-a=price]').click();$('#rp').scrollIntoView({behavior:'smooth'})};if(mode==='accept')$('#ac [data-a=accept]').click();if(mode==='nudge')setText(x,text(x,'nudge'));
+ $('#rt').oninput=function(){$('#snd').href=$('#snd').href.split('?')[0]+'?&body='+encodeURIComponent(this.value)};
+ $('#cpy').onclick=function(){var t=$('#rt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Reply copied')}}
+function close(){drw.classList.remove('on');$('#scrim').classList.remove('on');drw.setAttribute('aria-hidden','true');cur=null}
+$('#scrim').addEventListener('click',close);document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+document.addEventListener('click',function(e){var f=e.target.closest('[data-fill]');if(f){fillDay(f.dataset.fill);return}var o=e.target.closest('[data-open]');if(o)open(+o.dataset.open,o.dataset.mode)});
+$$('#csort button').forEach(function(b){b.addEventListener('click',function(){$$('#csort button').forEach(function(z){z.classList.remove('on')});b.classList.add('on');csort=b.dataset.s;custs()})});$('#cq').addEventListener('input',function(){cq=this.value.trim().toLowerCase();custs()});
+/* search */
+var q=$('#q'),qr=$('#qr');q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();if(!v){qr.classList.remove('on');return}var m=L.filter(function(x){return (x.n+x.s+x.city+x.v).toLowerCase().indexOf(v)>-1}).slice(0,6);qr.innerHTML=m.length?m.map(function(x){return '<button data-open="'+x.id+'"><b>'+x.n+'</b><small>'+x.s+' · '+x.city+' · '+ST[x.st]||'Declined'+'</small></button>'}).join(''):'<p>No match</p>';qr.classList.add('on')});
+document.addEventListener('click',function(e){if(!e.target.closest('.srch')){qr.classList.remove('on')}else if(e.target.closest('#qr button')){qr.classList.remove('on');q.value=''}});
+/* card spotlight */
+document.addEventListener('mousemove',function(e){var c=e.target.closest&&e.target.closest('.card');if(c){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}});
+})();
