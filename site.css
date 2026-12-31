@@ -389,3 +389,4 @@ footer .cn{grid-column:1/-1;font-size:13px;color:rgba(243,241,248,.4);max-width:
  #l4 .chipsr li{font-size:11.5px}
 }
 @media(min-width:701px) and (max-width:1250px){#l4 p{display:none!important}}
+@media(max-width:700px){#dirty,#clean,#fin{object-position:40% 50%!important}#fin{transform-origin:28% 62%}}
