@@ -69,7 +69,7 @@
   addEventListener('scroll',req,{passive:true});
   addEventListener('resize',req);
   vid.addEventListener('loadedmetadata',req);
-  if(mob){vid.style.display='none';vid.removeAttribute('src');vid.removeAttribute('preload');try{vid.load()}catch(e){}}else vid.load();
+  if(mob){['dirty','clean','fin'].forEach(function(i){var e=document.getElementById(i);if(e)e.src='assets/'+(i=='dirty'?'dirty':'clean')+'-m.jpg'});vid.style.display='none';vid.removeAttribute('src');vid.removeAttribute('preload');try{vid.load()}catch(e){}}else vid.load();
   update();
 
 })();
