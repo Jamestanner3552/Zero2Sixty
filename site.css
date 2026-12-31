@@ -329,3 +329,27 @@ footer .cn{grid-column:1/-1;font-size:13px;color:rgba(243,241,248,.4);max-width:
 @media(prefers-reduced-motion:reduce){.rsc svg{animation:none}}
 
 #l4 p,#l4 .chipsr{text-shadow:0 1px 14px rgba(0,0,0,.65)}
+/* closing frame: wordmark up on the empty wall, actions down on the floor, car stays clear */
+#l4{display:flex!important;flex-direction:column}
+#l4 p{margin-top:auto!important}
+@media(min-width:701px){
+ #l4{top:clamp(92px,14vh,150px)!important;bottom:clamp(36px,6vh,70px)!important;width:min(440px,30vw)!important}
+ #l4 h2.wm4{font-size:clamp(64px,8.2vw,132px)!important;flex:none}
+ #l4 p{font-size:clamp(14px,1.15vw,17px);max-width:30ch;margin-bottom:18px}
+ #l4 .fin{gap:10px;flex-wrap:wrap}
+ #l4 .fin a{padding:13px 20px;font-size:15px}
+ #l4 .chipsr{margin-top:14px;gap:6px}
+ #l4 .chipsr li{font-size:12px;padding:6px 11px}
+}
+@media(max-width:700px){
+ #l4{top:calc(96px + env(safe-area-inset-top))!important;bottom:calc(26px + env(safe-area-inset-bottom))!important}
+ #l4 h2.wm4{font-size:clamp(70px,21vw,100px)!important;flex:none}
+ #l4 p{display:none}
+ #l4 .fin{flex-direction:row!important;gap:10px;margin-top:auto}
+ #l4 .fin a{flex:1;padding:14px 8px;font-size:15px;white-space:nowrap}
+ #l4 .fin .call{flex:0 0 auto;padding:14px 18px}
+ #l4 .chipsr{margin-top:12px}
+ #l4 .chipsr li:nth-child(n+2){display:none}
+}
+@media(max-width:700px){#l4{bottom:calc(52px + env(safe-area-inset-bottom))!important}}
+@media(min-width:701px) and (max-width:1150px){#l4 p{display:none}}
