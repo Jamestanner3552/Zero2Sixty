@@ -18,7 +18,7 @@ body{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--paper);b
 #cwrap{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 0,transparent 0);mask-image:linear-gradient(90deg,#000 0,#000 0,transparent 0)}
 #macro{opacity:0}
 .edge{position:absolute;top:0;bottom:0;width:3px;left:0;background:linear-gradient(180deg,transparent,var(--lav) 12%,var(--lav) 88%,transparent);box-shadow:0 0 28px 6px var(--lav-soft),0 0 90px 24px rgba(185,164,245,.25);opacity:0;will-change:transform,opacity}
-.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0) 35%,rgba(5,4,10,.5) 100%),linear-gradient(0deg,rgba(5,4,10,.4),transparent 35%);pointer-events:none}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0) 40%,rgba(5,4,10,.22) 100%),linear-gradient(0deg,rgba(5,4,10,.3),transparent 35%);pointer-events:none}
 
 /* copy: right aligned, sits right of the car */
 .copy{position:absolute;right:clamp(20px,5vw,72px);bottom:clamp(96px,16vh,170px);width:min(560px,86vw);text-align:right}
@@ -274,7 +274,7 @@ footer .cn{grid-column:1/-1;font-size:13px;color:rgba(243,241,248,.4);max-width:
 #l4{width:min(1020px,94vw)}
 #l4 h2{font-size:clamp(50px,8.4vw,150px);line-height:.92;letter-spacing:-.04em;text-shadow:0 4px 50px rgba(0,0,0,.55)}
 #l4 p{font-size:clamp(17px,1.6vw,22px);max-width:34ch;color:rgba(243,241,248,.88);text-shadow:0 2px 24px rgba(0,0,0,.7)}
-#l4::before{content:"";position:absolute;right:-8%;bottom:-18%;width:130%;height:150%;z-index:-1;background:radial-gradient(ellipse at 70% 60%,rgba(5,4,10,.62),transparent 68%);pointer-events:none}
+
 #l4 .fin{display:flex;justify-content:flex-end;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px}
 #l4 .book{margin-top:0;font-size:19px;padding:20px 34px}
 #l4 .call{font:600 17px/1 "Bricolage Grotesque",sans-serif;color:var(--paper);text-decoration:none;padding:19px 26px;border-radius:999px;border:1.5px solid rgba(243,241,248,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(8,7,13,.3);transition:background .25s,border-color .25s}
@@ -296,7 +296,7 @@ footer .cn{grid-column:1/-1;font-size:13px;color:rgba(243,241,248,.4);max-width:
  #l4 h2{font-size:clamp(46px,6.4vw,104px)}
  #l4 p{margin-left:0;max-width:36ch}
  #l4 .fin,#l4 .chipsr{justify-content:flex-start}
- #l4::before{right:auto;left:-10%;background:radial-gradient(ellipse at 30% 60%,rgba(5,4,10,.6),transparent 70%)}
+ 
  #l4{bottom:clamp(56px,10vh,110px)}
 }
 
@@ -327,3 +327,5 @@ footer .cn{grid-column:1/-1;font-size:13px;color:rgba(243,241,248,.4);max-width:
 .rsc.gone{opacity:0;transform:translateY(10px)}
 @keyframes rb{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 @media(prefers-reduced-motion:reduce){.rsc svg{animation:none}}
+
+#l4 p,#l4 .chipsr{text-shadow:0 1px 14px rgba(0,0,0,.65)}
