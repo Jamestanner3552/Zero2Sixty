@@ -3,7 +3,7 @@
   var mob=matchMedia('(max-width:700px)').matches;
   var pin=document.getElementById('pin'), dirty=document.getElementById('dirty'), clean=document.getElementById('clean'), cwrap=document.getElementById('cwrap'),
       edge=document.getElementById('edge'), macro=document.getElementById('macro'), vid=document.getElementById('vid'),
-      bar=document.getElementById('bar'), hint=document.getElementById('hint'),
+      bar=document.getElementById('pbar'), hint=document.getElementById('hint'),
       shd=document.querySelector('.shade'),fin=document.getElementById('fin'),
       L=[1,2,3,4].map(function(n){return document.getElementById('l'+n)});
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
